@@ -15,6 +15,12 @@ func _ready():
 	%QuitButton.pressed.connect(on_quit_button_pressed)
 
 
+func set_victory(description: String = "You Won!") -> void:
+	%TitleLabel.text = "Victory"
+	%DescriptionLabel.text = description
+	play_jingle(false)
+
+
 func set_defeat():
 	%TitleLabel.text = "Defeat"
 	%DescriptionLabel.text = "You Lost"

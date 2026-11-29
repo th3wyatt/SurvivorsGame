@@ -19,12 +19,16 @@ func load_save_file():
 	if !FileAccess.file_exists(SAVE_FILE_PATH):
 		return
 	var file = FileAccess.open(SAVE_FILE_PATH, FileAccess.READ)
+	if file == null:
+		return
 	save_data = file.get_var()
 	save_data["meta_upgrade_currency"] = int(round(float(save_data.get("meta_upgrade_currency", 0))))
 
 
 func save():
 	var file = FileAccess.open(SAVE_FILE_PATH, FileAccess.WRITE)
+	if file == null:
+		return
 	file.store_var(save_data)
 
 
