@@ -96,7 +96,17 @@ func on_health_changed():
 
 
 func on_ability_upgrade_added(ability_upgrade: AbilityUpgrade, current_upgrades: Dictionary):
-	if ability_upgrade is Ability:
+	if ability_upgrade is AbilityEvolution:
+		var evolution := ability_upgrade as AbilityEvolution
+		if evolution.replaces_controller_name != "":
+			var old_controller := abilities.get_node_or_null(evolution.replaces_controller_name)
+			if old_controller != null:
+				old_controller.queue_free()
+		var evolved_controller := evolution.ability_controller_scene.instantiate()
+		abilities.add_child(evolved_controller)
+		if evolved_controller.has_method("sync_upgrades"):
+			evolved_controller.sync_upgrades(current_upgrades)
+	elif ability_upgrade is Ability:
 		var ability = ability_upgrade as Ability
 		abilities.add_child(ability.ability_controller_scene.instantiate())
 	elif ability_upgrade.id == "player_speed":

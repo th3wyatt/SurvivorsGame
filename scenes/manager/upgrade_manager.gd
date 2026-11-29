@@ -1,10 +1,14 @@
 extends Node
 
+const EVOLUTION_WEIGHT: int = 50
+
 @export var experience_manager: Node
 @export var upgrade_screen_scene: PackedScene
 
 var current_upgrades = {}
 var upgrade_pool: WeightedTable = WeightedTable.new()
+var evolutions: Array[AbilityEvolution] = []
+var unlocked_evolutions: Dictionary = {}
 
 var upgrade_axe = preload("res://resources/upgrades/axe.tres")
 var upgrade_axe_damage = preload("res://resources/upgrades/axe_damage.tres")
@@ -32,8 +36,16 @@ var upgrade_armor = preload("res://resources/upgrades/armor.tres")
 var upgrade_crit_chance = preload("res://resources/upgrades/crit_chance.tres")
 var upgrade_attack_area = preload("res://resources/upgrades/attack_area.tres")
 var upgrade_cooldown_reduction = preload("res://resources/upgrades/cooldown_reduction.tres")
+var evolution_phantom_blade: AbilityEvolution = preload("res://resources/upgrades/evolutions/phantom_blade.tres")
+var evolution_inferno_meteor: AbilityEvolution = preload("res://resources/upgrades/evolutions/inferno_meteor.tres")
+var evolution_tempest_storm: AbilityEvolution = preload("res://resources/upgrades/evolutions/tempest_storm.tres")
 
 func _ready():
+	evolutions = [
+		evolution_phantom_blade,
+		evolution_inferno_meteor,
+		evolution_tempest_storm,
+	]
 	upgrade_pool.add_item(upgrade_axe, 10)
 	upgrade_pool.add_item(upgrade_anvil, 10)
 	upgrade_pool.add_item(upgrade_fireball, 10)
@@ -90,6 +102,18 @@ func update_upgrade_pool(chosen_upgrade: AbilityUpgrade):
 	elif chosen_upgrade.id == upgrade_orbital_shield.id:
 		upgrade_pool.add_item(upgrade_orbital_shield_count, 10)
 		upgrade_pool.add_item(upgrade_orbital_shield_speed, 10)
+	check_evolution_unlocks()
+
+
+func check_evolution_unlocks() -> void:
+	for evolution in evolutions:
+		if unlocked_evolutions.has(evolution.id):
+			continue
+		if current_upgrades.has(evolution.id):
+			continue
+		if evolution.is_unlocked_by(current_upgrades):
+			unlocked_evolutions[evolution.id] = true
+			upgrade_pool.add_item(evolution, EVOLUTION_WEIGHT)
 
 
 func pick_upgrades():

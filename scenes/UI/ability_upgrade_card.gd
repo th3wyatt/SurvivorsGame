@@ -4,6 +4,7 @@ signal selected
 
 @onready var name_label: Label = %NameLabel
 @onready var description_label: Label = %DescriptionLabel
+@onready var evolution_badge: Label = %EvolutionBadge
 
 var disabled = false
 
@@ -15,7 +16,10 @@ func _ready():
 
 func play_in(delay: float = 0):
 	modulate = Color.TRANSPARENT
-	await get_tree().create_timer(delay).timeout
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	if !is_instance_valid(self) or !is_inside_tree():
+		return
 	$AnimationPlayer.play("in")
 
 
@@ -26,6 +30,10 @@ func play_discard():
 func set_ability_upgrade(upgrade: AbilityUpgrade):
 	name_label.text = upgrade.name
 	description_label.text = upgrade.description
+	var is_evolution: bool = upgrade is AbilityEvolution
+	evolution_badge.visible = is_evolution
+	self_modulate = Color(1.0, 0.86, 0.35, 1.0) if is_evolution else Color.WHITE
+	name_label.modulate = Color(1.0, 0.94, 0.55, 1.0) if is_evolution else Color.WHITE
 
 
 func select_card():
