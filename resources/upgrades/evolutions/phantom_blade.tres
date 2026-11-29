@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityEvolution" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ability/phantom_blade_ability_controller/phantom_blade_ability_controller.tscn" id="1_ctrl"]
+[ext_resource type="Script" path="res://resources/upgrades/ability_evolution.gd" id="2_evo"]
+
+[resource]
+script = ExtResource("2_evo")
+required_ability_id = ""
+required_upgrade_id = "sword_rate"
+required_upgrade_level = 3
+replaces_controller_name = "SwordAbilityController"
+ability_controller_scene = ExtResource("1_ctrl")
+id = "phantom_blade"
+max_quantity = 1
+name = "Phantom Blade"
+description = "Evolves Sword: unleashes rapid dual sweeping phantom slashes with boosted range and damage."

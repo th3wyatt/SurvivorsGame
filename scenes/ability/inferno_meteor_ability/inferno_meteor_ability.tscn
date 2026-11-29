@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ability/inferno_meteor_ability/inferno_meteor_ability.gd" id="1_meteor"]
+[ext_resource type="PackedScene" uid="uid://yv0kie6wnuw7" path="res://scenes/component/hit_box_component.tscn" id="2_hitbox"]
+[ext_resource type="Texture2D" uid="uid://b2gxdlhdl18ps" path="res://assets/particle.png" id="3_particle"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_meteor"]
+radius = 24.0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_meteor"]
+emission_shape = 1
+emission_sphere_radius = 12.0
+spread = 180.0
+initial_velocity_min = 20.0
+initial_velocity_max = 65.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.4
+scale_max = 0.9
+color = Color(1, 0.46, 0.12, 0.9)
+
+[node name="InfernoMeteorAbility" type="Node2D"]
+script = ExtResource("1_meteor")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="."]
+emitting = false
+amount = 24
+texture = ExtResource("3_particle")
+lifetime = 0.35
+process_material = SubResource("ParticleProcessMaterial_meteor")
+
+[node name="HitBoxComponent" parent="." instance=ExtResource("2_hitbox")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent"]
+shape = SubResource("CircleShape2D_meteor")

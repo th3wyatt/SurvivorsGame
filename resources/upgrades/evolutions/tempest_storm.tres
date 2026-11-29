@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityEvolution" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ability/tempest_storm_ability_controller/tempest_storm_ability_controller.tscn" id="1_ctrl"]
+[ext_resource type="Script" path="res://resources/upgrades/ability_evolution.gd" id="2_evo"]
+
+[resource]
+script = ExtResource("2_evo")
+required_ability_id = "lightning"
+required_upgrade_id = "cooldown_reduction"
+required_upgrade_level = 3
+replaces_controller_name = "LightningAbilityController"
+ability_controller_scene = ExtResource("1_ctrl")
+id = "tempest_storm"
+max_quantity = 1
+name = "Tempest Storm"
+description = "Evolves Chain Lightning: unleashes rapid twin golden storms chaining across wider arcs."

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ability/tempest_storm_ability_controller/tempest_storm_ability_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/ability/lightning_ability/lightning_ability.tscn" id="2_lightning"]
+
+[node name="TempestStormAbilityController" type="Node"]
+script = ExtResource("1_ctrl")
+lightning_ability_scene = ExtResource("2_lightning")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 1.6
+autostart = true

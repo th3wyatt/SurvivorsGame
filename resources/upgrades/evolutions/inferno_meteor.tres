@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityEvolution" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ability/inferno_meteor_ability_controller/inferno_meteor_ability_controller.tscn" id="1_ctrl"]
+[ext_resource type="Script" path="res://resources/upgrades/ability_evolution.gd" id="2_evo"]
+
+[resource]
+script = ExtResource("2_evo")
+required_ability_id = "fireball"
+required_upgrade_id = "attack_area"
+required_upgrade_level = 3
+replaces_controller_name = "FireballAbilityController"
+ability_controller_scene = ExtResource("1_ctrl")
+id = "inferno_meteor"
+max_quantity = 1
+name = "Inferno Meteor"
+description = "Evolves Fireball: launches huge piercing meteors that scorch every enemy in their path."

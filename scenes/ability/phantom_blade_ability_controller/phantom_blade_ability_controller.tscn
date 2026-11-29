@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ability/phantom_blade_ability_controller/phantom_blade_ability_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" uid="uid://e7hc7ydo6e58" path="res://scenes/ability/sword_ability/sword_ability.tscn" id="2_sword"]
+
+[node name="PhantomBladeAbilityController" type="Node"]
+script = ExtResource("1_ctrl")
+sword_ability = ExtResource("2_sword")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 0.95
+autostart = true
