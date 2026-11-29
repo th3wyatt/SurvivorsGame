@@ -23,6 +23,9 @@ var upgrade_frost_aura_radius = preload("res://resources/upgrades/frost_aura_rad
 var upgrade_lightning = preload("res://resources/upgrades/lightning.tres")
 var upgrade_lightning_damage = preload("res://resources/upgrades/lightning_damage.tres")
 var upgrade_lightning_chains = preload("res://resources/upgrades/lightning_chains.tres")
+var upgrade_orbital_shield = preload("res://resources/upgrades/orbital_shield.tres")
+var upgrade_orbital_shield_count = preload("res://resources/upgrades/orbital_shield_count.tres")
+var upgrade_orbital_shield_speed = preload("res://resources/upgrades/orbital_shield_speed.tres")
 var upgrade_pickup_radius = preload("res://resources/upgrades/pickup_radius.tres")
 var upgrade_max_health = preload("res://resources/upgrades/max_health.tres")
 var upgrade_armor = preload("res://resources/upgrades/armor.tres")
@@ -36,6 +39,7 @@ func _ready():
 	upgrade_pool.add_item(upgrade_fireball, 10)
 	upgrade_pool.add_item(upgrade_frost_aura, 10)
 	upgrade_pool.add_item(upgrade_lightning, 10)
+	upgrade_pool.add_item(upgrade_orbital_shield, 10)
 	upgrade_pool.add_item(upgrade_sword_rate, 10)
 	upgrade_pool.add_item(upgrade_sword_damage, 10)
 	upgrade_pool.add_item(upgrade_player_speed, 5)
@@ -83,6 +87,9 @@ func update_upgrade_pool(chosen_upgrade: AbilityUpgrade):
 	elif chosen_upgrade.id == upgrade_lightning.id:
 		upgrade_pool.add_item(upgrade_lightning_damage, 10)
 		upgrade_pool.add_item(upgrade_lightning_chains, 10)
+	elif chosen_upgrade.id == upgrade_orbital_shield.id:
+		upgrade_pool.add_item(upgrade_orbital_shield_count, 10)
+		upgrade_pool.add_item(upgrade_orbital_shield_speed, 10)
 
 
 func pick_upgrades():

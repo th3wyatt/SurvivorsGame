@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ability/orbital_shield_ability_controller/orbital_shield_ability_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/ability/orbital_shield_ability/orbital_shield_ability.tscn" id="2_scene"]
+
+[node name="OrbitalShieldAbilityController" type="Node"]
+script = ExtResource("1_ctrl")
+orbital_shield_ability_scene = ExtResource("2_scene")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 0.35
+autostart = true
