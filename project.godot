@@ -43,6 +43,10 @@ window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/size/mode.debug=0
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
 [gui]
 
 theme/custom="res://resources/theme/theme.tres"
