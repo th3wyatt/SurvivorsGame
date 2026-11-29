@@ -12,7 +12,6 @@
 [ext_resource type="AudioStream" uid="uid://byu3yy8uqku23" path="res://assets/audio/switch8.ogg" id="10_kjr00"]
 [ext_resource type="AudioStream" uid="uid://djbewe06o46ud" path="res://assets/audio/switch9.ogg" id="11_gkuy3"]
 [ext_resource type="AudioStream" uid="uid://p2kgkpaxlkpk" path="res://assets/audio/switch10.ogg" id="12_wndv3"]
-[ext_resource type="Texture2D" uid="uid://del1prn0vcatf" path="res://scenes/game_object/experience_vial/experience_vial.png" id="13_w8qcd"]
 
 [sub_resource type="Animation" id="Animation_agads"]
 length = 0.001
@@ -193,21 +192,6 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_3rnxy")
 max_value = 1.0
 value = 0.5
 show_percentage = false
-
-[node name="Control" type="Control" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer" unique_id=1307999257]
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer/Control" unique_id=874994261]
-layout_mode = 0
-offset_left = -7.0
-offset_top = -5.0
-offset_right = 9.0
-offset_bottom = 11.0
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture = ExtResource("13_w8qcd")
 
 [node name="PurchaseButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=523681432]
 unique_name_in_owner = true

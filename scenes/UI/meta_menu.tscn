@@ -7,6 +7,7 @@
 [ext_resource type="Resource" uid="uid://rbcha67jecm5" path="res://resources/meta_upgrades/health_regeneration.tres" id="3_0yo8i"]
 [ext_resource type="PackedScene" uid="uid://vhrxag330sdg" path="res://scenes/UI/meta_upgrade_card.tscn" id="4_1gs0c"]
 [ext_resource type="PackedScene" uid="uid://b8bjfj7v8ib6h" path="res://scenes/UI/vignette.tscn" id="4_smk1l"]
+[ext_resource type="Texture2D" uid="uid://del1prn0vcatf" path="res://scenes/game_object/experience_vial/experience_vial.png" id="5_vial"]
 
 [node name="MetaMenu" type="CanvasLayer" unique_id=1400415291]
 layer = 2
@@ -30,7 +31,7 @@ grow_vertical = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 48
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 16
 
@@ -52,19 +53,60 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=2053049968]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_bottom = 12
 
-[node name="BackButton" type="Button" parent="MarginContainer" unique_id=1072719324]
+[node name="TopBar" type="HBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="MarginContainer/TopBar" unique_id=1072719324]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 size_flags_horizontal = 0
-size_flags_vertical = 0
+size_flags_vertical = 4
 text = "Back"
+
+[node name="Spacer" type="Control" parent="MarginContainer/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="CurrencyPanel" type="PanelContainer" parent="MarginContainer/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/TopBar/CurrencyPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/TopBar/CurrencyPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="VialIcon" type="TextureRect" parent="MarginContainer/TopBar/CurrencyPanel/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+texture = ExtResource("5_vial")
+stretch_mode = 5
+
+[node name="CurrencyLabel" type="Label" parent="MarginContainer/TopBar/CurrencyPanel/MarginContainer/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BlueOutlineLabel"
+text = "0"
 
 [node name="Vignette" parent="MarginContainer" unique_id=1523747318 instance=ExtResource("4_smk1l")]
 layer = 4

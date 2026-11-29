@@ -22,31 +22,33 @@ func set_meta_upgrade(upgrade: MetaUpgrade):
 
 
 func update_progress():
-	var current_quantity = 0
+	var current_quantity: int = 0
 	if MetaProgression.save_data["meta_upgrades"].has(self.upgrade.id):
-		current_quantity = MetaProgression.save_data["meta_upgrades"][upgrade.id]["quantity"]
-	var is_maxed = current_quantity >= upgrade.max_quantity
-	var currency = MetaProgression.save_data["meta_upgrade_currency"]
-	var percent = currency / upgrade.experience_cost
-	percent = min(percent, 1)
-	progress_bar.value = percent
-	purchase_button.disabled = percent < 1 || is_maxed
+		current_quantity = int(MetaProgression.save_data["meta_upgrades"][upgrade.id]["quantity"])
+	var max_quantity: int = max(upgrade.max_quantity, 1)
+	var is_maxed: bool = current_quantity >= max_quantity
+	var currency: int = MetaProgression.get_currency()
+	var can_afford: bool = currency >= upgrade.experience_cost
+
+	progress_bar.value = min(float(current_quantity) / float(max_quantity), 1.0)
+	purchase_button.disabled = !can_afford || is_maxed
 	if is_maxed:
 		purchase_button.text = "Max"
-	progress_label.text = str(currency) + "/" + str(upgrade.experience_cost)
-	count_label.text = "x%d" % current_quantity
-
-#
-#func select_card():
-	#$AnimationPlayer.play("selected")
-#
+		count_label.text = "Maxed"
+	else:
+		purchase_button.text = "Purchase (%d)" % upgrade.experience_cost
+		count_label.text = "Cost: %d" % upgrade.experience_cost
+	progress_label.text = "Lv. %d/%d" % [current_quantity, max_quantity]
 
 
 func on_purchased_pressed():
 	if upgrade == null:
 		return
+	var current_quantity: int = int(MetaProgression.get_upgrade_count(upgrade.id))
+	if current_quantity >= upgrade.max_quantity:
+		return
+	if !MetaProgression.spend_currency(upgrade.experience_cost):
+		return
 	MetaProgression.add_meta_upgrade(upgrade)
-	MetaProgression.save_data["meta_upgrade_currency"] -= upgrade.experience_cost
-	MetaProgression.save()
 	get_tree().call_group("meta_upgrade_card", "update_progress")
 	$AnimationPlayer.play("selected")

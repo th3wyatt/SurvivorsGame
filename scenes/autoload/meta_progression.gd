@@ -1,5 +1,7 @@
 extends Node
 
+signal currency_changed(new_currency: int)
+
 const SAVE_FILE_PATH = "user://game.save"
 
 var save_data: Dictionary = {
@@ -18,11 +20,16 @@ func load_save_file():
 		return
 	var file = FileAccess.open(SAVE_FILE_PATH, FileAccess.READ)
 	save_data = file.get_var()
+	save_data["meta_upgrade_currency"] = int(round(float(save_data.get("meta_upgrade_currency", 0))))
 
 
 func save():
 	var file = FileAccess.open(SAVE_FILE_PATH, FileAccess.WRITE)
 	file.store_var(save_data)
+
+
+func get_currency() -> int:
+	return int(round(float(save_data.get("meta_upgrade_currency", 0))))
 
 
 func add_meta_upgrade(upgrade: MetaUpgrade):
@@ -32,8 +39,17 @@ func add_meta_upgrade(upgrade: MetaUpgrade):
 		}
 		
 	save_data["meta_upgrades"][upgrade.id]["quantity"] += 1
-	print("Upgrade Count: ", save_data["meta_upgrades"])
 	save()
+
+
+func spend_currency(amount: int) -> bool:
+	var current_currency: int = get_currency()
+	if amount < 0 or current_currency < amount:
+		return false
+	save_data["meta_upgrade_currency"] = current_currency - amount
+	currency_changed.emit(save_data["meta_upgrade_currency"])
+	save()
+	return true
 
 
 func get_upgrade_count(upgrade_id: String):
@@ -43,6 +59,7 @@ func get_upgrade_count(upgrade_id: String):
 
 
 func on_experience_collected(number):
-	save_data["meta_upgrade_currency"] += number
+	save_data["meta_upgrade_currency"] = get_currency() + int(round(float(number)))
+	currency_changed.emit(save_data["meta_upgrade_currency"])
 	
 
