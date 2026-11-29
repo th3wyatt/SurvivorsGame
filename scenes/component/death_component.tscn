@@ -1,6 +1,6 @@
-[gd_scene load_steps=15 format=3 uid="uid://bvocibb1hy1xd"]
+[gd_scene format=3 uid="uid://bvocibb1hy1xd"]
 
-[ext_resource type="Script" path="res://scenes/component/death_component.gd" id="1_5m4st"]
+[ext_resource type="Script" uid="uid://chw8h7uoly6s4" path="res://scenes/component/death_component.gd" id="1_5m4st"]
 [ext_resource type="Texture2D" uid="uid://bxtlwyyk18scs" path="res://scenes/game_object/basic_enemy/basic_enemy.png" id="1_evscf"]
 [ext_resource type="PackedScene" uid="uid://ctf2yfr15lta4" path="res://scenes/component/random_stream_player_2d_component.tscn" id="3_vkewh"]
 [ext_resource type="AudioStream" uid="uid://bc12yvscfs7gn" path="res://assets/audio/footstep_carpet_000.ogg" id="4_qaf6e"]
@@ -55,8 +55,8 @@ tracks/1/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_4bt43"]
 _data = {
-"RESET": SubResource("Animation_kub8e"),
-"default": SubResource("Animation_4fx3p")
+&"RESET": SubResource("Animation_kub8e"),
+&"default": SubResource("Animation_4fx3p")
 }
 
 [sub_resource type="Curve" id="Curve_bubem"]
@@ -77,26 +77,23 @@ angular_velocity_max = 1440.0
 gravity = Vector3(0, 800, 0)
 scale_curve = SubResource("CurveTexture_syvk7")
 
-[node name="DeathComponent" type="Node2D"]
+[node name="DeathComponent" type="Node2D" unique_id=617661018]
 script = ExtResource("1_5m4st")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_4bt43")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=101474080]
+libraries/ = SubResource("AnimationLibrary_4bt43")
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="."]
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=243417056]
 rotation = 0.00322981
 emitting = false
 amount = 1
-process_material = SubResource("ParticleProcessMaterial_ot3gw")
 texture = ExtResource("1_evscf")
 lifetime = 0.5
 one_shot = true
 fixed_fps = 0
 interpolate = false
+process_material = SubResource("ParticleProcessMaterial_ot3gw")
 
-[node name="HitAudioPlayerComponent" parent="." instance=ExtResource("3_vkewh")]
+[node name="HitAudioPlayerComponent" parent="." unique_id=1234629158 instance=ExtResource("3_vkewh")]
 stream = ExtResource("4_qaf6e")
-max_distance = 300.0
 streams = Array[AudioStream]([ExtResource("4_qaf6e"), ExtResource("5_kmqkp"), ExtResource("6_0yyx7"), ExtResource("7_tm2bu"), ExtResource("8_y7whs")])

@@ -1,6 +1,6 @@
-[gd_scene load_steps=7 format=3 uid="uid://fvoyl3akjln3"]
+[gd_scene format=3 uid="uid://fvoyl3akjln3"]
 
-[ext_resource type="Script" path="res://scenes/UI/upgrade_screen.gd" id="1_nc7s7"]
+[ext_resource type="Script" uid="uid://dcec0kt1vdvnp" path="res://scenes/UI/upgrade_screen.gd" id="1_nc7s7"]
 [ext_resource type="PackedScene" uid="uid://cfhj6gl7h2i4i" path="res://scenes/UI/ability_upgrade_card.tscn" id="2_1nfli"]
 
 [sub_resource type="Animation" id="Animation_uvdey"]
@@ -54,23 +54,21 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_tdsor"]
 _data = {
-"RESET": SubResource("Animation_uvdey"),
-"in": SubResource("Animation_ym8kg"),
-"out": SubResource("Animation_gyxuw")
+&"RESET": SubResource("Animation_uvdey"),
+&"in": SubResource("Animation_ym8kg"),
+&"out": SubResource("Animation_gyxuw")
 }
 
-[node name="UpgradeScreen" type="CanvasLayer"]
+[node name="UpgradeScreen" type="CanvasLayer" unique_id=1786763406]
 process_mode = 3
 script = ExtResource("1_nc7s7")
 upgrade_card_scene = ExtResource("2_1nfli")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_tdsor")
-}
-autoplay = "in"
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=959770443]
+libraries/ = SubResource("AnimationLibrary_tdsor")
+autoplay = &"in"
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=967312198]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -78,14 +76,14 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.607843, 0.298039, 0.639216, 0.360784)
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1446381006]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CardContainer" type="HBoxContainer" parent="MarginContainer"]
+[node name="CardContainer" type="HBoxContainer" parent="MarginContainer" unique_id=1672101192]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4

@@ -1,6 +1,6 @@
-[gd_scene load_steps=22 format=3 uid="uid://dr1h24ovfcm1d"]
+[gd_scene format=3 uid="uid://dr1h24ovfcm1d"]
 
-[ext_resource type="Script" path="res://scenes/game_object/basic_enemy/basic_enemy.gd" id="1_61tds"]
+[ext_resource type="Script" uid="uid://dj6m6p8gcqsmm" path="res://scenes/game_object/basic_enemy/basic_enemy.gd" id="1_61tds"]
 [ext_resource type="PackedScene" uid="uid://c0mg8kciflbyj" path="res://scenes/component/health_component.tscn" id="2_610gi"]
 [ext_resource type="Texture2D" uid="uid://bxtlwyyk18scs" path="res://scenes/game_object/basic_enemy/basic_enemy.png" id="2_avn01"]
 [ext_resource type="PackedScene" uid="uid://d0j6lqvla2s5s" path="res://scenes/component/vial_drop_component.tscn" id="3_bgei2"]
@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://de83vidky3h47" path="res://scenes/component/velocity_component.tscn" id="4_b0msv"]
 [ext_resource type="PackedScene" uid="uid://bvocibb1hy1xd" path="res://scenes/component/death_component.tscn" id="4_j1n1u"]
 [ext_resource type="PackedScene" uid="uid://cg5mcdcvufs01" path="res://scenes/component/hit_flash_component.tscn" id="5_3pan5"]
-[ext_resource type="Shader" path="res://scenes/component/hit_flash_component.gdshader" id="6_sydtn"]
+[ext_resource type="Shader" uid="uid://di2bnkak1kklp" path="res://scenes/component/hit_flash_component.gdshader" id="6_sydtn"]
 [ext_resource type="AudioStream" uid="uid://bc12yvscfs7gn" path="res://assets/audio/footstep_carpet_000.ogg" id="10_67bd5"]
 [ext_resource type="PackedScene" uid="uid://ctf2yfr15lta4" path="res://scenes/component/random_stream_player_2d_component.tscn" id="10_k2imn"]
 [ext_resource type="AudioStream" uid="uid://c6mbp2d35acxo" path="res://assets/audio/footstep_carpet_001.ogg" id="12_hpm7j"]
@@ -74,11 +74,11 @@ tracks/1/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_4mbg4"]
 _data = {
-"RESET": SubResource("Animation_qbq5t"),
-"walk": SubResource("Animation_lq2oh")
+&"RESET": SubResource("Animation_qbq5t"),
+&"walk": SubResource("Animation_lq2oh")
 }
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mcpm5"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jimn8"]
 resource_local_to_scene = true
 shader = ExtResource("6_sydtn")
 shader_parameter/lerp_percent = 0.0
@@ -89,55 +89,52 @@ radius = 12.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_c0rv1"]
 radius = 5.0
 
-[node name="BasicEnemy" type="CharacterBody2D" groups=["enemy"]]
+[node name="BasicEnemy" type="CharacterBody2D" unique_id=1919189003 groups=["enemy"]]
 collision_layer = 8
 collision_mask = 9
 motion_mode = 1
 script = ExtResource("1_61tds")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_4mbg4")
-}
-autoplay = "walk"
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1838782506]
+libraries/ = SubResource("AnimationLibrary_4mbg4")
+autoplay = &"walk"
 
-[node name="HealthComponent" parent="." instance=ExtResource("2_610gi")]
+[node name="HealthComponent" parent="." unique_id=579137962 instance=ExtResource("2_610gi")]
 
-[node name="VialDropComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("3_bgei2")]
+[node name="VialDropComponent" parent="." unique_id=1944918728 node_paths=PackedStringArray("health_component") instance=ExtResource("3_bgei2")]
 drop_percent = 0.35
 health_component = NodePath("../HealthComponent")
 
-[node name="VelocityComponent" parent="." instance=ExtResource("4_b0msv")]
+[node name="VelocityComponent" parent="." unique_id=1649964877 instance=ExtResource("4_b0msv")]
 
-[node name="HitFlashComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("5_3pan5")]
+[node name="HitFlashComponent" parent="." unique_id=997234323 node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("5_3pan5")]
 health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Sprite2D")
-hit_flash_material = SubResource("ShaderMaterial_mcpm5")
+hit_flash_material = SubResource("ShaderMaterial_jimn8")
 
-[node name="DeathComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("4_j1n1u")]
+[node name="DeathComponent" parent="." unique_id=169455175 node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("4_j1n1u")]
 health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Sprite2D")
 
-[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("4_438gx")]
+[node name="HurtBoxComponent" parent="." unique_id=26052931 node_paths=PackedStringArray("health_component") instance=ExtResource("4_438gx")]
 visible = false
 health_component = NodePath("../HealthComponent")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBoxComponent"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBoxComponent" unique_id=1069921051]
 position = Vector2(0, -5)
 shape = SubResource("CircleShape2D_gv14e")
 
-[node name="Visuals" type="Node2D" parent="."]
+[node name="Visuals" type="Node2D" parent="." unique_id=2146456785]
 
-[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
+[node name="Sprite2D" type="Sprite2D" parent="Visuals" unique_id=116863795]
 texture = ExtResource("2_avn01")
 offset = Vector2(0, -4)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2049899818]
 visible = false
 position = Vector2(0, -5)
 shape = SubResource("CircleShape2D_c0rv1")
 
-[node name="HitAudioPlayerComponent" parent="." instance=ExtResource("10_k2imn")]
+[node name="HitAudioPlayerComponent" parent="." unique_id=1431219661 instance=ExtResource("10_k2imn")]
 stream = ExtResource("10_67bd5")
-max_distance = 300.0
 streams = Array[AudioStream]([ExtResource("10_67bd5"), ExtResource("12_hpm7j"), ExtResource("13_5rxbr"), ExtResource("14_w3cr3"), ExtResource("15_c5e1b")])

@@ -1,6 +1,6 @@
-[gd_scene load_steps=21 format=3 uid="uid://cfhj6gl7h2i4i"]
+[gd_scene format=3 uid="uid://cfhj6gl7h2i4i"]
 
-[ext_resource type="Script" path="res://scenes/UI/ability_upgrade_card.gd" id="1_2bp28"]
+[ext_resource type="Script" uid="uid://pig4m1635dxm" path="res://scenes/UI/ability_upgrade_card.gd" id="1_2bp28"]
 [ext_resource type="PackedScene" uid="uid://burja5pau5jac" path="res://scenes/component/random_audio_stream_player_component.tscn" id="2_oywfw"]
 [ext_resource type="AudioStream" uid="uid://bj40h1vo2dyoi" path="res://assets/audio/switch1.ogg" id="3_3b7mo"]
 [ext_resource type="AudioStream" uid="uid://ca1lgfvcmkqig" path="res://assets/audio/switch2.ogg" id="4_uhuf8"]
@@ -143,10 +143,10 @@ tracks/2/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_han60"]
 _data = {
-"RESET": SubResource("Animation_agads"),
-"discard": SubResource("Animation_st7rv"),
-"in": SubResource("Animation_dss11"),
-"selected": SubResource("Animation_nkc0p")
+&"RESET": SubResource("Animation_agads"),
+&"discard": SubResource("Animation_st7rv"),
+&"in": SubResource("Animation_dss11"),
+&"selected": SubResource("Animation_nkc0p")
 }
 
 [sub_resource type="Animation" id="Animation_exixb"]
@@ -197,48 +197,44 @@ tracks/1/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_37ud7"]
 _data = {
-"RESET": SubResource("Animation_exixb"),
-"hover": SubResource("Animation_kagfk")
+&"RESET": SubResource("Animation_exixb"),
+&"hover": SubResource("Animation_kagfk")
 }
 
-[node name="AbilityUpgradeCard" type="PanelContainer" groups=["upgrade_card"]]
+[node name="AbilityUpgradeCard" type="PanelContainer" unique_id=883642301 groups=["upgrade_card"]]
 custom_minimum_size = Vector2(150, 150)
 pivot_offset = Vector2(75, 75)
 script = ExtResource("1_2bp28")
 
-[node name="HoverPlayerComponent" parent="." instance=ExtResource("2_oywfw")]
+[node name="HoverPlayerComponent" parent="." unique_id=2102427016 instance=ExtResource("2_oywfw")]
 volume_db = -8.0
 streams = Array[AudioStream]([ExtResource("3_3b7mo"), ExtResource("4_uhuf8"), ExtResource("5_aos1v"), ExtResource("6_phusn"), ExtResource("7_ljd3n"), ExtResource("8_mkvpu"), ExtResource("9_nkvtn"), ExtResource("10_tfq0c"), ExtResource("11_3kesm"), ExtResource("12_h6jjl")])
 
-[node name="ClickPlayerComponent" parent="." instance=ExtResource("2_oywfw")]
+[node name="ClickPlayerComponent" parent="." unique_id=86474421 instance=ExtResource("2_oywfw")]
 streams = Array[AudioStream]([ExtResource("3_3b7mo"), ExtResource("4_uhuf8"), ExtResource("5_aos1v"), ExtResource("6_phusn"), ExtResource("7_ljd3n"), ExtResource("8_mkvpu"), ExtResource("9_nkvtn"), ExtResource("10_tfq0c"), ExtResource("11_3kesm"), ExtResource("12_h6jjl")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_han60")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1758932100]
+libraries/ = SubResource("AnimationLibrary_han60")
 
-[node name="HoverAnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_37ud7")
-}
+[node name="HoverAnimationPlayer" type="AnimationPlayer" parent="." unique_id=564637195]
+libraries/ = SubResource("AnimationLibrary_37ud7")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=693796934]
 layout_mode = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=351325453]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=1088726591]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"AlternatePanelContainer"
 
-[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer/PanelContainer"]
+[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer/PanelContainer" unique_id=1579791854]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
@@ -248,7 +244,7 @@ horizontal_alignment = 1
 vertical_alignment = 2
 autowrap_mode = 2
 
-[node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1184393174]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 100)
 layout_mode = 2

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="AbilityUpgrade" load_steps=2 format=3 uid="uid://bw1vnm14w6yyp"]
+[gd_resource type="Resource" script_class="AbilityUpgrade" format=3 uid="uid://bw1vnm14w6yyp"]
 
-[ext_resource type="Script" path="res://resources/upgrades/ability_upgrade.gd" id="1_ctwx8"]
+[ext_resource type="Script" uid="uid://ctwt4qekmenwe" path="res://resources/upgrades/ability_upgrade.gd" id="1_ctwx8"]
 
 [resource]
 script = ExtResource("1_ctwx8")

@@ -1,7 +1,7 @@
-[gd_scene load_steps=12 format=3 uid="uid://b2lwjcr2sqija"]
+[gd_scene format=3 uid="uid://b2lwjcr2sqija"]
 
 [ext_resource type="Texture2D" uid="uid://dkjnm3okl54n5" path="res://scenes/ability/anvil_ability/anvil.png" id="1_gg4bf"]
-[ext_resource type="Script" path="res://scenes/ability/anvil_ability/anvil_ability.gd" id="1_iggyr"]
+[ext_resource type="Script" uid="uid://dwju8f2f1oako" path="res://scenes/ability/anvil_ability/anvil_ability.gd" id="1_iggyr"]
 [ext_resource type="Texture2D" uid="uid://b2gxdlhdl18ps" path="res://assets/particle.png" id="2_372ib"]
 [ext_resource type="PackedScene" uid="uid://yv0kie6wnuw7" path="res://scenes/component/hit_box_component.tscn" id="2_puebx"]
 
@@ -124,8 +124,8 @@ tracks/4/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_d16em"]
 _data = {
-"RESET": SubResource("Animation_d2sp1"),
-"default": SubResource("Animation_05kf1")
+&"RESET": SubResource("Animation_d2sp1"),
+&"default": SubResource("Animation_05kf1")
 }
 
 [sub_resource type="Curve" id="Curve_7a57p"]
@@ -151,19 +151,16 @@ scale_curve = SubResource("CurveTexture_tm0c3")
 [sub_resource type="CircleShape2D" id="CircleShape2D_xdf5g"]
 radius = 32.0
 
-[node name="AnvilAbility" type="Node2D"]
+[node name="AnvilAbility" type="Node2D" unique_id=899599731]
 script = ExtResource("1_iggyr")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_d16em")
-}
-autoplay = "default"
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1663381677]
+libraries/ = SubResource("AnimationLibrary_d16em")
+autoplay = &"default"
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="."]
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=824256127]
 emitting = false
 amount = 30
-process_material = SubResource("ParticleProcessMaterial_1eeb8")
 texture = ExtResource("2_372ib")
 lifetime = 0.2
 one_shot = true
@@ -171,15 +168,16 @@ explosiveness = 0.9
 fixed_fps = 0
 interpolate = false
 trail_lifetime = 0.6
+process_material = SubResource("ParticleProcessMaterial_1eeb8")
 
-[node name="Visuals" type="Node2D" parent="."]
+[node name="Visuals" type="Node2D" parent="." unique_id=511675908]
 
-[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
+[node name="Sprite2D" type="Sprite2D" parent="Visuals" unique_id=1838265620]
 position = Vector2(0, -6)
 texture = ExtResource("1_gg4bf")
 
-[node name="HitBoxComponent" parent="." instance=ExtResource("2_puebx")]
+[node name="HitBoxComponent" parent="." unique_id=1436953399 instance=ExtResource("2_puebx")]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent" unique_id=1534149325]
 shape = SubResource("CircleShape2D_xdf5g")
 disabled = true

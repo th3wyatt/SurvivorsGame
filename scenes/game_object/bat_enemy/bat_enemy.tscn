@@ -1,11 +1,11 @@
-[gd_scene load_steps=22 format=3 uid="uid://bh1r241yo4edh"]
+[gd_scene format=3 uid="uid://bh1r241yo4edh"]
 
-[ext_resource type="Script" path="res://scenes/game_object/bat_enemy/bat_enemy.gd" id="1_1ospq"]
+[ext_resource type="Script" uid="uid://byq2h2it7jj6t" path="res://scenes/game_object/bat_enemy/bat_enemy.gd" id="1_1ospq"]
 [ext_resource type="PackedScene" uid="uid://c0mg8kciflbyj" path="res://scenes/component/health_component.tscn" id="2_kw74w"]
 [ext_resource type="PackedScene" uid="uid://d0j6lqvla2s5s" path="res://scenes/component/vial_drop_component.tscn" id="3_bguua"]
 [ext_resource type="PackedScene" uid="uid://de83vidky3h47" path="res://scenes/component/velocity_component.tscn" id="4_g48jf"]
 [ext_resource type="PackedScene" uid="uid://cg5mcdcvufs01" path="res://scenes/component/hit_flash_component.tscn" id="5_a88p6"]
-[ext_resource type="Shader" path="res://scenes/component/hit_flash_component.gdshader" id="6_o7dto"]
+[ext_resource type="Shader" uid="uid://di2bnkak1kklp" path="res://scenes/component/hit_flash_component.gdshader" id="6_o7dto"]
 [ext_resource type="PackedScene" uid="uid://bvocibb1hy1xd" path="res://scenes/component/death_component.tscn" id="7_uceho"]
 [ext_resource type="Texture2D" uid="uid://7dpcsitm4tr" path="res://scenes/game_object/bat_enemy/bat_enemy.png" id="8_2hjrx"]
 [ext_resource type="PackedScene" uid="uid://bn7prcg2wsqx3" path="res://scenes/component/hurt_box_component.tscn" id="9_f6m6i"]
@@ -51,11 +51,11 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_vy10f"]
 _data = {
-"RESET": SubResource("Animation_63shu"),
-"walk": SubResource("Animation_oh71w")
+&"RESET": SubResource("Animation_63shu"),
+&"walk": SubResource("Animation_oh71w")
 }
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_43lm6"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8rl44"]
 resource_local_to_scene = true
 shader = ExtResource("6_o7dto")
 shader_parameter/lerp_percent = 0.0
@@ -66,57 +66,54 @@ radius = 8.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_sclsu"]
 radius = 4.0
 
-[node name="BatEnemy" type="CharacterBody2D" groups=["enemy"]]
+[node name="BatEnemy" type="CharacterBody2D" unique_id=1767829188 groups=["enemy"]]
 collision_layer = 8
 collision_mask = 9
 script = ExtResource("1_1ospq")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_vy10f")
-}
-autoplay = "walk"
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1254008281]
+libraries/ = SubResource("AnimationLibrary_vy10f")
+autoplay = &"walk"
 
-[node name="HealthComponent" parent="." instance=ExtResource("2_kw74w")]
+[node name="HealthComponent" parent="." unique_id=523608270 instance=ExtResource("2_kw74w")]
 max_health = 30.0
 
-[node name="VialDropComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("3_bguua")]
+[node name="VialDropComponent" parent="." unique_id=1746196678 node_paths=PackedStringArray("health_component") instance=ExtResource("3_bguua")]
 drop_percent = 0.4
 health_component = NodePath("../HealthComponent")
 
-[node name="VelocityComponent" parent="." instance=ExtResource("4_g48jf")]
+[node name="VelocityComponent" parent="." unique_id=430655322 instance=ExtResource("4_g48jf")]
 max_speed = 110
 acceleration = 0.75
 
-[node name="HitFlashComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("5_a88p6")]
+[node name="HitFlashComponent" parent="." unique_id=862121846 node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("5_a88p6")]
 health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Sprite2D")
-hit_flash_material = SubResource("ShaderMaterial_43lm6")
+hit_flash_material = SubResource("ShaderMaterial_8rl44")
 
-[node name="DeathComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("7_uceho")]
+[node name="DeathComponent" parent="." unique_id=1431671120 node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("7_uceho")]
 health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Sprite2D")
 
-[node name="Visuals" type="Node2D" parent="."]
+[node name="Visuals" type="Node2D" parent="." unique_id=875535090]
 
-[node name="Sprite2D" type="Sprite2D" parent="Visuals"]
+[node name="Sprite2D" type="Sprite2D" parent="Visuals" unique_id=410263660]
 position = Vector2(0, -7)
-scale = Vector2(1, 1)
 texture = ExtResource("8_2hjrx")
 
-[node name="HurtBoxComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("9_f6m6i")]
+[node name="HurtBoxComponent" parent="." unique_id=470025656 node_paths=PackedStringArray("health_component") instance=ExtResource("9_f6m6i")]
 health_component = NodePath("../HealthComponent")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBoxComponent"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtBoxComponent" unique_id=1309964801]
 visible = false
 position = Vector2(0, -7)
 shape = SubResource("CircleShape2D_kaagv")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1939560276]
 visible = false
 position = Vector2(0, -4)
 shape = SubResource("CircleShape2D_sclsu")
 
-[node name="HitAudioPlayerComponent" parent="." instance=ExtResource("10_vhiyo")]
+[node name="HitAudioPlayerComponent" parent="." unique_id=1690649986 instance=ExtResource("10_vhiyo")]
 stream = ExtResource("11_ytusx")
 streams = Array[AudioStream]([ExtResource("11_ytusx"), ExtResource("12_31wua"), ExtResource("13_usv63"), ExtResource("14_qlqjp"), ExtResource("15_kj7dr")])

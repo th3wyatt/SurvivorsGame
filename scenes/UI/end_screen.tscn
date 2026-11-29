@@ -1,6 +1,6 @@
-[gd_scene load_steps=9 format=3 uid="uid://c6nyp1hnmrvrk"]
+[gd_scene format=3 uid="uid://c6nyp1hnmrvrk"]
 
-[ext_resource type="Script" path="res://scenes/UI/end_screen.gd" id="1_traoc"]
+[ext_resource type="Script" uid="uid://dqvlfubv3niwi" path="res://scenes/UI/end_screen.gd" id="1_traoc"]
 [ext_resource type="AudioStream" uid="uid://532ayipkjpih" path="res://assets/audio/end_victory.ogg" id="2_3aaq7"]
 [ext_resource type="PackedScene" uid="uid://imq7rg8wgpai" path="res://scenes/UI/sound_button.tscn" id="2_hd2c4"]
 [ext_resource type="AudioStream" uid="uid://bwkmhud3eqwp8" path="res://assets/audio/end_defeat.ogg" id="3_xk4ll"]
@@ -56,32 +56,30 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_tdsor"]
 _data = {
-"RESET": SubResource("Animation_uvdey"),
-"in": SubResource("Animation_ym8kg"),
-"out": SubResource("Animation_gyxuw")
+&"RESET": SubResource("Animation_uvdey"),
+&"in": SubResource("Animation_ym8kg"),
+&"out": SubResource("Animation_gyxuw")
 }
 
-[node name="EndScreen" type="CanvasLayer"]
+[node name="EndScreen" type="CanvasLayer" unique_id=1789998831]
 process_mode = 3
 script = ExtResource("1_traoc")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_tdsor")
-}
-autoplay = "in"
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=339706870]
+libraries/ = SubResource("AnimationLibrary_tdsor")
+autoplay = &"in"
 
-[node name="VictoryStreamPlayer" type="AudioStreamPlayer" parent="."]
+[node name="VictoryStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1491998964]
 stream = ExtResource("2_3aaq7")
 volume_db = -5.0
 bus = &"sfx"
 
-[node name="DefeatStreamPlayer" type="AudioStreamPlayer" parent="."]
+[node name="DefeatStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1502100471]
 stream = ExtResource("3_xk4ll")
 volume_db = -5.0
 bus = &"sfx"
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=3452609]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -89,20 +87,20 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.607843, 0.298039, 0.639216, 0.360784)
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=857640653]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="MarginContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer" unique_id=1251973999]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/PanelContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/PanelContainer" unique_id=2124201516]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 theme_override_constants/margin_left = 8
@@ -110,11 +108,11 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer" unique_id=1711263008]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=327572127]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
@@ -123,21 +121,21 @@ text = "Victory"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DescriptionLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="DescriptionLabel" type="Label" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1597959273]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
 text = "You won!"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1706812355]
 layout_mode = 2
 
-[node name="ContinueButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("2_hd2c4")]
+[node name="ContinueButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" unique_id=1744706028 instance=ExtResource("2_hd2c4")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Continue"
 
-[node name="QuitButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" instance=ExtResource("2_hd2c4")]
+[node name="QuitButton" parent="MarginContainer/PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" unique_id=578105148 instance=ExtResource("2_hd2c4")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Quit to Menu"

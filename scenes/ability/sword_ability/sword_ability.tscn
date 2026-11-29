@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://e7hc7ydo6e58"]
+[gd_scene format=3 uid="uid://e7hc7ydo6e58"]
 
-[ext_resource type="Script" path="res://scenes/ability/sword_ability/sword_ability.gd" id="1_23ym6"]
+[ext_resource type="Script" uid="uid://dr0tean4mnpnk" path="res://scenes/ability/sword_ability/sword_ability.gd" id="1_23ym6"]
 [ext_resource type="Texture2D" uid="uid://bby7rd3lh3g7i" path="res://scenes/ability/sword_ability/sword.png" id="1_s5qs6"]
 [ext_resource type="PackedScene" uid="uid://yv0kie6wnuw7" path="res://scenes/component/hit_box_component.tscn" id="2_dkjnd"]
 
@@ -101,31 +101,29 @@ tracks/3/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_3n88c"]
 _data = {
-"RESET": SubResource("Animation_orx17"),
-"swing": SubResource("Animation_u67y8")
+&"RESET": SubResource("Animation_orx17"),
+&"swing": SubResource("Animation_u67y8")
 }
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5ivjr"]
 size = Vector2(30, 30)
 
-[node name="SwordAbility" type="Node2D"]
+[node name="SwordAbility" type="Node2D" unique_id=552666473]
 script = ExtResource("1_23ym6")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_3n88c")
-}
-autoplay = "swing"
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1589261536]
+libraries/ = SubResource("AnimationLibrary_3n88c")
+autoplay = &"swing"
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1087633612]
 rotation = -0.00032188
 scale = Vector2(1e-05, 1e-05)
 texture = ExtResource("1_s5qs6")
 offset = Vector2(0, -4)
 
-[node name="HitBoxComponent" parent="." instance=ExtResource("2_dkjnd")]
+[node name="HitBoxComponent" parent="." unique_id=562985929 instance=ExtResource("2_dkjnd")]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent" unique_id=917811051]
 position = Vector2(15, -3)
 shape = SubResource("RectangleShape2D_5ivjr")
 disabled = true

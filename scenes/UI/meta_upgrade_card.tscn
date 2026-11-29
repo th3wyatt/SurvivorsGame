@@ -1,6 +1,6 @@
-[gd_scene load_steps=18 format=3 uid="uid://vhrxag330sdg"]
+[gd_scene format=3 uid="uid://vhrxag330sdg"]
 
-[ext_resource type="Script" path="res://scenes/UI/meta_upgrade_card.gd" id="1_2np22"]
+[ext_resource type="Script" uid="uid://1snn61uu55xq" path="res://scenes/UI/meta_upgrade_card.gd" id="1_2np22"]
 [ext_resource type="PackedScene" uid="uid://burja5pau5jac" path="res://scenes/component/random_audio_stream_player_component.tscn" id="2_m46uq"]
 [ext_resource type="AudioStream" uid="uid://bj40h1vo2dyoi" path="res://assets/audio/switch1.ogg" id="3_116lq"]
 [ext_resource type="AudioStream" uid="uid://ca1lgfvcmkqig" path="res://assets/audio/switch2.ogg" id="4_otqe6"]
@@ -98,8 +98,8 @@ tracks/2/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_han60"]
 _data = {
-"RESET": SubResource("Animation_agads"),
-"selected": SubResource("Animation_nkc0p")
+&"RESET": SubResource("Animation_agads"),
+&"selected": SubResource("Animation_nkc0p")
 }
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3rnxy"]
@@ -112,37 +112,35 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.8, 0.8, 0.8, 0)
 
-[node name="MetaUpgradeCard" type="PanelContainer" groups=["meta_upgrade_card"]]
+[node name="MetaUpgradeCard" type="PanelContainer" unique_id=640280635 groups=["meta_upgrade_card"]]
 custom_minimum_size = Vector2(170, 0)
 pivot_offset = Vector2(75, 75)
 script = ExtResource("1_2np22")
 
-[node name="ClickPlayerComponent" parent="." instance=ExtResource("2_m46uq")]
+[node name="ClickPlayerComponent" parent="." unique_id=36006015 instance=ExtResource("2_m46uq")]
 streams = Array[AudioStream]([ExtResource("3_116lq"), ExtResource("4_otqe6"), ExtResource("5_uy2r0"), ExtResource("6_ogvse"), ExtResource("7_e53qs"), ExtResource("8_o3y4i"), ExtResource("9_2hddq"), ExtResource("10_kjr00"), ExtResource("11_gkuy3"), ExtResource("12_wndv3")])
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_han60")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1293936675]
+libraries/ = SubResource("AnimationLibrary_han60")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=199960096]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1178065144]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=1915945348]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"AlternatePanelContainer"
 
-[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer/PanelContainer"]
+[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer/PanelContainer" unique_id=705411252]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
@@ -152,7 +150,7 @@ horizontal_alignment = 1
 vertical_alignment = 2
 autowrap_mode = 2
 
-[node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=22440253]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
@@ -161,22 +159,22 @@ theme_type_variation = &"BlueOutlineLabel"
 text = "blah blah blah blah blah blah blah blah blah"
 autowrap_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=839632009]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = -1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/VBoxContainer" unique_id=7640497]
 layout_mode = 2
 
-[node name="ProgressLabel" type="Label" parent="MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="ProgressLabel" type="Label" parent="MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=2099068592]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
 theme_type_variation = &"BlueOutlineLabel"
 text = "50/200"
 
-[node name="CountLabel" type="Label" parent="MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer"]
+[node name="CountLabel" type="Label" parent="MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1013799512]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -184,11 +182,11 @@ theme_type_variation = &"BlueOutlineLabel"
 text = "x0"
 horizontal_alignment = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/VBoxContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/VBoxContainer" unique_id=1876629069]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ProgressBar" type="ProgressBar" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer"]
+[node name="ProgressBar" type="ProgressBar" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer" unique_id=406931886]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_3rnxy")
@@ -196,13 +194,13 @@ max_value = 1.0
 value = 0.5
 show_percentage = false
 
-[node name="Control" type="Control" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer"]
+[node name="Control" type="Control" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer" unique_id=1307999257]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer/Control"]
-layout_mode = 2
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer/Control" unique_id=874994261]
+layout_mode = 0
 offset_left = -7.0
 offset_top = -5.0
 offset_right = 9.0
@@ -211,7 +209,7 @@ size_flags_horizontal = 0
 size_flags_vertical = 0
 texture = ExtResource("13_w8qcd")
 
-[node name="PurchaseButton" type="Button" parent="MarginContainer/VBoxContainer"]
+[node name="PurchaseButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=523681432]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Purchase"

@@ -1,7 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://b8bjfj7v8ib6h"]
+[gd_scene format=3 uid="uid://b8bjfj7v8ib6h"]
 
-[ext_resource type="Script" path="res://scenes/UI/vignette.gd" id="1_kgenc"]
-[ext_resource type="Shader" path="res://scenes/UI/vignette.gdshader" id="1_qksu1"]
+[ext_resource type="Script" uid="uid://dhagmoyqlet0p" path="res://scenes/UI/vignette.gd" id="1_kgenc"]
+[ext_resource type="Shader" uid="uid://ivjy1kve7ggk" path="res://scenes/UI/vignette.gdshader" id="1_qksu1"]
 
 [sub_resource type="Animation" id="Animation_qx57f"]
 length = 0.001
@@ -61,8 +61,8 @@ tracks/1/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_vlec0"]
 _data = {
-"RESET": SubResource("Animation_qx57f"),
-"hit": SubResource("Animation_qjvb0")
+&"RESET": SubResource("Animation_qx57f"),
+&"hit": SubResource("Animation_qjvb0")
 }
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xwoh6"]
@@ -71,15 +71,13 @@ shader_parameter/vignette_intensity = 0.69
 shader_parameter/vignette_opacity = 0.178
 shader_parameter/vignette_rgb = Color(0.247059, 0.14902, 0.192157, 1)
 
-[node name="Vignette" type="CanvasLayer"]
+[node name="Vignette" type="CanvasLayer" unique_id=1304154150]
 script = ExtResource("1_kgenc")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_vlec0")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=716856234]
+libraries/ = SubResource("AnimationLibrary_vlec0")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1661143631]
 material = SubResource("ShaderMaterial_xwoh6")
 anchors_preset = 15
 anchor_right = 1.0

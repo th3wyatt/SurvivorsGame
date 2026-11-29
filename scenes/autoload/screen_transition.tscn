@@ -1,7 +1,7 @@
-[gd_scene load_steps=8 format=3 uid="uid://12bcjcctdtm3"]
+[gd_scene format=3 uid="uid://12bcjcctdtm3"]
 
-[ext_resource type="Shader" path="res://scenes/autoload/screen_transition.gdshader" id="1_2hy80"]
-[ext_resource type="Script" path="res://scenes/autoload/screen_transition.gd" id="1_tmke8"]
+[ext_resource type="Shader" uid="uid://bt3cdijmy75f4" path="res://scenes/autoload/screen_transition.gdshader" id="1_2hy80"]
+[ext_resource type="Script" uid="uid://d3fwaioeqdq1s" path="res://scenes/autoload/screen_transition.gd" id="1_tmke8"]
 [ext_resource type="Texture2D" uid="uid://dbvudknvx0xjr" path="res://assets/UI/screen_transition.png" id="2_y06ls"]
 
 [sub_resource type="Animation" id="Animation_2rm4w"]
@@ -76,27 +76,25 @@ tracks/2/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_lptf4"]
 _data = {
-"RESET": SubResource("Animation_2rm4w"),
-"default": SubResource("Animation_nmhbe")
+&"RESET": SubResource("Animation_2rm4w"),
+&"default": SubResource("Animation_nmhbe")
 }
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8ygqc"]
 shader = ExtResource("1_2hy80")
 shader_parameter/transition_color = Color(0.247059, 0.14902, 0.192157, 1)
-shader_parameter/percent = 0.687
 shader_parameter/transition_texture = ExtResource("2_y06ls")
+shader_parameter/percent = 0.687
 
-[node name="ScreenTransition" type="CanvasLayer"]
+[node name="ScreenTransition" type="CanvasLayer" unique_id=798096993]
 process_mode = 3
 layer = 5
 script = ExtResource("1_tmke8")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_lptf4")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1888135539]
+libraries/ = SubResource("AnimationLibrary_lptf4")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=276184472]
 visible = false
 material = SubResource("ShaderMaterial_8ygqc")
 anchors_preset = 15

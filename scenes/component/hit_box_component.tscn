@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://yv0kie6wnuw7"]
+[gd_scene format=3 uid="uid://yv0kie6wnuw7"]
 
-[ext_resource type="Script" path="res://scenes/component/hit_box_component.gd" id="1_tdb7g"]
+[ext_resource type="Script" uid="uid://rp4d74umw56b" path="res://scenes/component/hit_box_component.gd" id="1_tdb7g"]
 
-[node name="HitBoxComponent" type="Area2D"]
+[node name="HitBoxComponent" type="Area2D" unique_id=2103650021]
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("1_tdb7g")

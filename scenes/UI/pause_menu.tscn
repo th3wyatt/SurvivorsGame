@@ -1,6 +1,6 @@
-[gd_scene load_steps=6 format=3 uid="uid://dmvulxw0u4666"]
+[gd_scene format=3 uid="uid://dmvulxw0u4666"]
 
-[ext_resource type="Script" path="res://scenes/UI/pause_menu.gd" id="1_jk17g"]
+[ext_resource type="Script" uid="uid://c8glyq7t0cm5j" path="res://scenes/UI/pause_menu.gd" id="1_jk17g"]
 [ext_resource type="PackedScene" uid="uid://imq7rg8wgpai" path="res://scenes/UI/sound_button.tscn" id="3_d0ucb"]
 
 [sub_resource type="Animation" id="Animation_uav17"]
@@ -37,20 +37,18 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_6iaxt"]
 _data = {
-"RESET": SubResource("Animation_uav17"),
-"default": SubResource("Animation_3losw")
+&"RESET": SubResource("Animation_uav17"),
+&"default": SubResource("Animation_3losw")
 }
 
-[node name="PauseMenu" type="CanvasLayer"]
+[node name="PauseMenu" type="CanvasLayer" unique_id=311741103]
 process_mode = 3
 script = ExtResource("1_jk17g")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-"": SubResource("AnimationLibrary_6iaxt")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2094629585]
+libraries/ = SubResource("AnimationLibrary_6iaxt")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1888022770]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -58,33 +56,33 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.607843, 0.298039, 0.639216, 0.360784)
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=253736971]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PanelContainer" type="PanelContainer" parent="MarginContainer"]
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer" unique_id=692550594]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 140)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/PanelContainer"]
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/PanelContainer" unique_id=2120678959]
 layout_mode = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2" unique_id=1469523578]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
-[node name="Label" type="Label" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer"]
+[node name="Label" type="Label" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer" unique_id=1390549376]
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
 theme_override_font_sizes/font_size = 32
@@ -92,22 +90,22 @@ text = "Paused
 "
 horizontal_alignment = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer" unique_id=736172292]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="ResumeButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" instance=ExtResource("3_d0ucb")]
+[node name="ResumeButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" unique_id=1588161549 instance=ExtResource("3_d0ucb")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Resume"
 
-[node name="OptionsButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" instance=ExtResource("3_d0ucb")]
+[node name="OptionsButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" unique_id=1748254093 instance=ExtResource("3_d0ucb")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Options"
 
-[node name="QuitToMenuButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" instance=ExtResource("3_d0ucb")]
+[node name="QuitToMenuButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" unique_id=1090864834 instance=ExtResource("3_d0ucb")]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Quit to Menu"
