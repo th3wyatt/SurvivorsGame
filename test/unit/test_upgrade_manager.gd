@@ -1,6 +1,12 @@
 extends GutTest
 
 const UPGRADE_MANAGER_SCENE: PackedScene = preload("res://scenes/manager/upgrade_manager.tscn")
+const UPGRADE_SCREEN_SCENE: PackedScene = preload("res://scenes/UI/upgrade_screen.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/game_object/player/player.tscn")
+
+
+func after_each() -> void:
+	get_tree().paused = false
 
 
 func get_pool_ids(manager: Node) -> Array[String]:
@@ -72,3 +78,64 @@ func test_passive_upgrade_removed_from_pool_at_max_quantity():
 	assert_eq(manager.current_upgrades["armor"]["quantity"], armor_upgrade.max_quantity)
 	for entry in manager.upgrade_pool.items:
 		assert_ne((entry["item"] as AbilityUpgrade).id, "armor")
+
+
+func test_reroll_decrements_count_excludes_previous_and_returns_unique_cards():
+	var manager := UPGRADE_MANAGER_SCENE.instantiate()
+	add_child_autofree(manager)
+
+	assert_eq(manager.rerolls_remaining, 2)
+	var first_roll: Array[AbilityUpgrade] = manager.pick_upgrades()
+	assert_eq(first_roll.size(), 3)
+
+	var second_roll: Array[AbilityUpgrade] = manager.reroll_upgrades(first_roll)
+	assert_eq(manager.rerolls_remaining, 1)
+	assert_eq(second_roll.size(), 3)
+
+	var seen_ids: Dictionary = {}
+	for u in second_roll:
+		assert_false(seen_ids.has(u.id))
+		seen_ids[u.id] = true
+		assert_does_not_have(first_roll, u)
+
+	manager.reroll_upgrades(second_roll)
+	assert_eq(manager.rerolls_remaining, 0)
+	var exhausted_roll: Array[AbilityUpgrade] = manager.reroll_upgrades(second_roll)
+	assert_eq(exhausted_roll.size(), 0)
+	assert_eq(manager.rerolls_remaining, 0)
+
+
+func test_upgrade_screen_reroll_updates_cards_and_disables_button_at_zero():
+	var manager := UPGRADE_MANAGER_SCENE.instantiate()
+	add_child_autofree(manager)
+	manager.rerolls_remaining = 1
+
+	var screen: Node = UPGRADE_SCREEN_SCENE.instantiate()
+	add_child_autofree(screen)
+
+	manager.last_offered_upgrades = manager.pick_upgrades()
+	screen.set_ability_upgrades(manager.last_offered_upgrades)
+	screen.set_rerolls_remaining(manager.rerolls_remaining)
+	assert_eq(screen.card_container.get_child_count(), 3)
+	assert_eq(screen.reroll_button.text, "Reroll (1)")
+	assert_false(screen.reroll_button.disabled)
+
+	manager.on_reroll_requested(screen)
+	assert_eq(screen.card_container.get_child_count(), 3)
+	assert_eq(screen.reroll_button.text, "Reroll (0)")
+	assert_true(screen.reroll_button.disabled)
+	await get_tree().process_frame
+
+
+func test_skip_heals_player_and_applies_no_upgrade():
+	var player: Node = PLAYER_SCENE.instantiate()
+	add_child_autofree(player)
+	player.health_component.damage(3.0)
+	var hp_before: float = player.health_component.current_health
+
+	var manager := UPGRADE_MANAGER_SCENE.instantiate()
+	add_child_autofree(manager)
+
+	manager.on_skip_requested()
+	assert_almost_eq(player.health_component.current_health, hp_before + 1.0, 0.001)
+	assert_eq(manager.current_upgrades.size(), 0)

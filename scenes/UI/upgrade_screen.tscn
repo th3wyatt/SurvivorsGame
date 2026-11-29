@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dcec0kt1vdvnp" path="res://scenes/UI/upgrade_screen.gd" id="1_nc7s7"]
 [ext_resource type="PackedScene" uid="uid://cfhj6gl7h2i4i" path="res://scenes/UI/ability_upgrade_card.tscn" id="2_1nfli"]
+[ext_resource type="PackedScene" uid="uid://imq7rg8wgpai" path="res://scenes/UI/sound_button.tscn" id="3_sound_btn"]
 
 [sub_resource type="Animation" id="Animation_uvdey"]
 length = 0.001
@@ -83,9 +84,32 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CardContainer" type="HBoxContainer" parent="MarginContainer" unique_id=1672101192]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 14
+
+[node name="CardContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1672101192]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_constants/separation = 8
+
+[node name="ActionContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
+
+[node name="RerollButton" parent="MarginContainer/VBoxContainer/ActionContainer" instance=ExtResource("3_sound_btn")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "Reroll (2)"
+
+[node name="SkipButton" parent="MarginContainer/VBoxContainer/ActionContainer" instance=ExtResource("3_sound_btn")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+text = "Skip (+1 HP)"
