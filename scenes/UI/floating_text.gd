@@ -5,8 +5,10 @@ func _ready():
 	pass
 	
 
-func start(text: String):
-	$Label.text = text
+func start(text: String, is_crit: bool = false):
+	$Label.text = "%s!" % text if is_crit else text
+	$Label.modulate = Color(1.0, 0.85, 0.25) if is_crit else Color.WHITE
+	var peak_scale: float = 1.9 if is_crit else 1.5
 	
 	var tween = create_tween()
 	
@@ -27,7 +29,7 @@ func start(text: String):
 	tween.tween_callback(queue_free)
 	
 	var scale_tween = create_tween()
-	scale_tween.tween_property(self, "scale", Vector2.ONE * 1.5, .15)\
+	scale_tween.tween_property(self, "scale", Vector2.ONE * peak_scale, .15)\
 	.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	scale_tween.tween_property(self, "scale", Vector2.ONE, .15)\
 	.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
