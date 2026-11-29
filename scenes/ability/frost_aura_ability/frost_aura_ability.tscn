@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ability/frost_aura_ability/frost_aura_ability.gd" id="1_frost"]
+[ext_resource type="PackedScene" uid="uid://yv0kie6wnuw7" path="res://scenes/component/hit_box_component.tscn" id="2_hitbox"]
+[ext_resource type="Texture2D" uid="uid://b2gxdlhdl18ps" path="res://assets/particle.png" id="3_particle"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_aura"]
+radius = 48.0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_frost"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 1.0
+emission_ring_radius = 46.0
+emission_ring_inner_radius = 28.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 12.0
+initial_velocity_max = 32.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.25
+scale_max = 0.6
+color = Color(0.68, 0.94, 1, 0.9)
+
+[node name="FrostAuraAbility" type="Node2D"]
+script = ExtResource("1_frost")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="."]
+emitting = false
+amount = 20
+texture = ExtResource("3_particle")
+lifetime = 0.35
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("ParticleProcessMaterial_frost")
+
+[node name="HitBoxComponent" parent="." instance=ExtResource("2_hitbox")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitBoxComponent"]
+shape = SubResource("CircleShape2D_aura")

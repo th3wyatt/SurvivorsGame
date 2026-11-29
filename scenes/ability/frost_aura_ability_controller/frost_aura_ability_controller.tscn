@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ability/frost_aura_ability_controller/frost_aura_ability_controller.gd" id="1_ctrl"]
+[ext_resource type="PackedScene" path="res://scenes/ability/frost_aura_ability/frost_aura_ability.tscn" id="2_scene"]
+
+[node name="FrostAuraAbilityController" type="Node"]
+script = ExtResource("1_ctrl")
+frost_aura_ability_scene = ExtResource("2_scene")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 0.65
+autostart = true
