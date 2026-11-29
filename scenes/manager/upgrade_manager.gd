@@ -13,6 +13,12 @@ var upgrade_sword_damage = preload("res://resources/upgrades/sword_damage.tres")
 var upgrade_player_speed = preload("res://resources/upgrades/player_speed.tres")
 var upgrade_anvil = preload("res://resources/upgrades/anvil.tres")
 var upgrade_anvil_count = preload("res://resources/upgrades/anvil_count.tres")
+var upgrade_pickup_radius = preload("res://resources/upgrades/pickup_radius.tres")
+var upgrade_max_health = preload("res://resources/upgrades/max_health.tres")
+var upgrade_armor = preload("res://resources/upgrades/armor.tres")
+var upgrade_crit_chance = preload("res://resources/upgrades/crit_chance.tres")
+var upgrade_attack_area = preload("res://resources/upgrades/attack_area.tres")
+var upgrade_cooldown_reduction = preload("res://resources/upgrades/cooldown_reduction.tres")
 
 func _ready():
 	upgrade_pool.add_item(upgrade_axe, 10)
@@ -20,8 +26,15 @@ func _ready():
 	upgrade_pool.add_item(upgrade_sword_rate, 10)
 	upgrade_pool.add_item(upgrade_sword_damage, 10)
 	upgrade_pool.add_item(upgrade_player_speed, 5)
+	upgrade_pool.add_item(upgrade_pickup_radius, 5)
+	upgrade_pool.add_item(upgrade_max_health, 5)
+	upgrade_pool.add_item(upgrade_armor, 5)
+	upgrade_pool.add_item(upgrade_crit_chance, 5)
+	upgrade_pool.add_item(upgrade_attack_area, 5)
+	upgrade_pool.add_item(upgrade_cooldown_reduction, 5)
 	
-	experience_manager.level_up.connect(on_level_up)
+	if experience_manager != null:
+		experience_manager.level_up.connect(on_level_up)
 
 
 func apply_upgrade(upgrade: AbilityUpgrade):

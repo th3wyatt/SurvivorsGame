@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AbilityUpgrade" format=3]
+
+[ext_resource type="Script" uid="uid://ctwt4qekmenwe" path="res://resources/upgrades/ability_upgrade.gd" id="1_upgrade"]
+
+[resource]
+script = ExtResource("1_upgrade")
+id = "cooldown_reduction"
+max_quantity = 5
+name = "Haste"
+description = "Reduces all ability cooldowns by 8%."
