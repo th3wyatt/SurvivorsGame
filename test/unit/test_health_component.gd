@@ -32,3 +32,20 @@ func test_zero_max_health_returns_zero_percent():
 	add_child_autofree(health)
 
 	assert_eq(health.get_health_percent(), 0)
+
+
+func test_increase_max_health_with_and_without_heal():
+	var health := HealthComponent.new()
+	health.max_health = 10.0
+	add_child_autofree(health)
+	health.damage(4.0)
+	watch_signals(health)
+
+	health.increase_max_health(2.0, true)
+	assert_eq(health.max_health, 12.0)
+	assert_eq(health.current_health, 8.0)
+	assert_signal_emitted(health, "health_changed")
+
+	health.increase_max_health(3.0, false)
+	assert_eq(health.max_health, 15.0)
+	assert_eq(health.current_health, 8.0)

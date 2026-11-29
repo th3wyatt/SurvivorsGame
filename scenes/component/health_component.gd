@@ -21,8 +21,17 @@ func damage(damage_amount: float):
 	Callable(check_death).call_deferred()
 
 
-func heal(heal_amount: int):
+func heal(heal_amount: float):
 	damage(-heal_amount)
+
+
+func increase_max_health(amount: float, heal_same_amount: bool = true) -> void:
+	if amount <= 0.0:
+		return
+	max_health += amount
+	if heal_same_amount:
+		current_health = clamp(current_health + amount, 0.0, max_health)
+	health_changed.emit()
 
 
 func get_health_percent():
