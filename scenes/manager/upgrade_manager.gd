@@ -13,6 +13,10 @@ var upgrade_sword_damage = preload("res://resources/upgrades/sword_damage.tres")
 var upgrade_player_speed = preload("res://resources/upgrades/player_speed.tres")
 var upgrade_anvil = preload("res://resources/upgrades/anvil.tres")
 var upgrade_anvil_count = preload("res://resources/upgrades/anvil_count.tres")
+var upgrade_fireball = preload("res://resources/upgrades/fireball.tres")
+var upgrade_fireball_damage = preload("res://resources/upgrades/fireball_damage.tres")
+var upgrade_fireball_count = preload("res://resources/upgrades/fireball_count.tres")
+var upgrade_fireball_size = preload("res://resources/upgrades/fireball_size.tres")
 var upgrade_pickup_radius = preload("res://resources/upgrades/pickup_radius.tres")
 var upgrade_max_health = preload("res://resources/upgrades/max_health.tres")
 var upgrade_armor = preload("res://resources/upgrades/armor.tres")
@@ -23,6 +27,7 @@ var upgrade_cooldown_reduction = preload("res://resources/upgrades/cooldown_redu
 func _ready():
 	upgrade_pool.add_item(upgrade_axe, 10)
 	upgrade_pool.add_item(upgrade_anvil, 10)
+	upgrade_pool.add_item(upgrade_fireball, 10)
 	upgrade_pool.add_item(upgrade_sword_rate, 10)
 	upgrade_pool.add_item(upgrade_sword_damage, 10)
 	upgrade_pool.add_item(upgrade_player_speed, 5)
@@ -58,8 +63,12 @@ func apply_upgrade(upgrade: AbilityUpgrade):
 func update_upgrade_pool(chosen_upgrade: AbilityUpgrade):
 	if chosen_upgrade.id == upgrade_axe.id:
 		upgrade_pool.add_item(upgrade_axe_damage, 10)
-	if chosen_upgrade.id == upgrade_anvil.id:
+	elif chosen_upgrade.id == upgrade_anvil.id:
 		upgrade_pool.add_item(upgrade_anvil_count, 10)
+	elif chosen_upgrade.id == upgrade_fireball.id:
+		upgrade_pool.add_item(upgrade_fireball_damage, 10)
+		upgrade_pool.add_item(upgrade_fireball_count, 10)
+		upgrade_pool.add_item(upgrade_fireball_size, 10)
 
 
 func pick_upgrades():
