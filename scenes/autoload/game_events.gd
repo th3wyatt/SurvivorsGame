@@ -3,6 +3,8 @@ extends Node
 signal experience_vial_collected(number:float)
 signal ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictionary)
 signal player_damaged
+signal boss_spawned(boss_name: String, health_component: HealthComponent)
+signal boss_died(boss: Node2D)
 
 
 func emit_experience_vial_collected(number:float):
@@ -15,3 +17,11 @@ func emit_ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dicti
 
 func emit_player_damaged():
 	player_damaged.emit()
+
+
+func emit_boss_spawned(boss_name: String, health_component: HealthComponent) -> void:
+	boss_spawned.emit(boss_name, health_component)
+
+
+func emit_boss_died(boss: Node2D) -> void:
+	boss_died.emit(boss)

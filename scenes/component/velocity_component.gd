@@ -4,6 +4,7 @@ extends Node
 @export var acceleration: float = 5
 
 var velocity = Vector2.ZERO
+var target_position: Vector2 = Vector2.ZERO
 
 
 func accelerate_to_player():
@@ -29,6 +30,18 @@ func accelerate_in_direction(direction: Vector2):
 
 func decelerate():
 	accelerate_in_direction(Vector2.ZERO)
+
+
+func jump_to_target(start_pos: Vector2, dest_pos: Vector2, t: float) -> void:
+	var eased: float = 1.0 - pow(1.0 - clamp(t, 0.0, 1.0), 5.0)
+	target_position = start_pos.lerp(dest_pos, eased)
+
+
+func transform_move(character: CharacterBody2D) -> void:
+	character.global_position = target_position
+	character.velocity = Vector2.ZERO
+	character.move_and_slide()
+	target_position = character.global_position
 
 
 func move(character_body: CharacterBody2D):
