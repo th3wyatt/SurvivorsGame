@@ -1,13 +1,12 @@
 extends Node
 
 signal currency_changed(new_currency: int)
+signal upgrades_changed
 
 const SAVE_FILE_PATH = "user://game.save"
+const SAVE_VERSION: int = 2
 
-var save_data: Dictionary = {
-	"meta_upgrade_currency": 0,
-	"meta_upgrades": {}
-}
+var save_data: Dictionary = create_default_save_data()
 
 
 func _ready():
@@ -15,14 +14,55 @@ func _ready():
 	load_save_file()
 
 
+func create_default_save_data() -> Dictionary:
+	return {
+		"save_version": SAVE_VERSION,
+		"meta_upgrade_currency": 0,
+		"meta_upgrades": {},
+		"unlocked_characters": ["knight"],
+		"best_times": {},
+		"total_kills": 0,
+	}
+
+
+func migrate_save_data(raw_data: Variant) -> Dictionary:
+	var merged: Dictionary = create_default_save_data()
+	if !(raw_data is Dictionary):
+		return merged
+	var src: Dictionary = raw_data as Dictionary
+
+	merged["meta_upgrade_currency"] = max(int(round(float(src.get("meta_upgrade_currency", 0)))), 0)
+
+	var raw_upgrades: Variant = src.get("meta_upgrades", {})
+	if raw_upgrades is Dictionary:
+		merged["meta_upgrades"] = (raw_upgrades as Dictionary).duplicate(true)
+
+	var raw_chars: Variant = src.get("unlocked_characters", ["knight"])
+	var unlocked: Array = ["knight"]
+	if raw_chars is Array:
+		for c in raw_chars:
+			var cid: String = str(c)
+			if cid != "" and !(cid in unlocked):
+				unlocked.append(cid)
+	merged["unlocked_characters"] = unlocked
+
+	var raw_times: Variant = src.get("best_times", {})
+	if raw_times is Dictionary:
+		merged["best_times"] = (raw_times as Dictionary).duplicate(true)
+
+	merged["total_kills"] = max(int(src.get("total_kills", 0)), 0)
+	merged["save_version"] = SAVE_VERSION
+	return merged
+
+
 func load_save_file():
 	if !FileAccess.file_exists(SAVE_FILE_PATH):
+		save_data = create_default_save_data()
 		return
 	var file = FileAccess.open(SAVE_FILE_PATH, FileAccess.READ)
 	if file == null:
 		return
-	save_data = file.get_var()
-	save_data["meta_upgrade_currency"] = int(round(float(save_data.get("meta_upgrade_currency", 0))))
+	save_data = migrate_save_data(file.get_var())
 
 
 func save():
@@ -49,8 +89,9 @@ func add_meta_upgrade(upgrade: MetaUpgrade):
 		save_data["meta_upgrades"][upgrade.id] = {
 			"quantity": 0
 		}
-		
+
 	save_data["meta_upgrades"][upgrade.id]["quantity"] += 1
+	upgrades_changed.emit()
 	save()
 
 
@@ -64,14 +105,58 @@ func spend_currency(amount: int) -> bool:
 	return true
 
 
-func get_upgrade_count(upgrade_id: String):
-	if MetaProgression.save_data["meta_upgrades"].has(upgrade_id):
-		return save_data["meta_upgrades"][upgrade_id]["quantity"]
+func get_upgrade_count(upgrade_id: String) -> int:
+	var meta_upgrades: Dictionary = save_data.get("meta_upgrades", {})
+	if meta_upgrades.has(upgrade_id):
+		return int(meta_upgrades[upgrade_id].get("quantity", 0))
 	return 0
+
+
+func has_any_meta_upgrades() -> bool:
+	var meta_upgrades: Dictionary = save_data.get("meta_upgrades", {})
+	for id in meta_upgrades.keys():
+		if int(meta_upgrades[id].get("quantity", 0)) > 0:
+			return true
+	return false
+
+
+func refund_all_meta_upgrades(upgrades: Array[MetaUpgrade]) -> int:
+	var total_refund: int = 0
+	for upgrade in upgrades:
+		if upgrade == null:
+			continue
+		var qty: int = get_upgrade_count(upgrade.id)
+		if qty > 0:
+			total_refund += qty * upgrade.experience_cost
+	save_data["meta_upgrades"] = {}
+	if total_refund > 0:
+		save_data["meta_upgrade_currency"] = get_currency() + total_refund
+		currency_changed.emit(save_data["meta_upgrade_currency"])
+	upgrades_changed.emit()
+	save()
+	return total_refund
+
+
+func is_character_unlocked(character_id: String) -> bool:
+	var unlocked: Array = save_data.get("unlocked_characters", ["knight"])
+	return character_id in unlocked
+
+
+func unlock_character(character_id: String, cost: int = 0) -> bool:
+	if character_id == "":
+		return false
+	if is_character_unlocked(character_id):
+		return true
+	if cost > 0 and !spend_currency(cost):
+		return false
+	var unlocked: Array = save_data.get("unlocked_characters", ["knight"])
+	if !(character_id in unlocked):
+		unlocked.append(character_id)
+	save_data["unlocked_characters"] = unlocked
+	save()
+	return true
 
 
 func on_experience_collected(number):
 	save_data["meta_upgrade_currency"] = get_currency() + int(round(float(number)))
 	currency_changed.emit(save_data["meta_upgrade_currency"])
-	
-

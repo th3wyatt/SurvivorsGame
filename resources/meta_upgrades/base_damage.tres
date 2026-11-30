@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MetaUpgrade" format=3]
+
+[ext_resource type="Script" uid="uid://duaompf8lc526" path="res://resources/meta_upgrades/meta_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "base_damage"
+max_quantity = 5
+experience_cost = 60
+title = "Might"
+description = "Increases all ability damage by 8% per level."

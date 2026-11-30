@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MetaUpgrade" format=3]
+
+[ext_resource type="Script" uid="uid://duaompf8lc526" path="res://resources/meta_upgrades/meta_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "revival"
+max_quantity = 1
+experience_cost = 250
+title = "Second Wind"
+description = "Revive once per run at 50% HP with a knockback burst."

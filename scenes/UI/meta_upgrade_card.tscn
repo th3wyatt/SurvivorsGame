@@ -12,6 +12,7 @@
 [ext_resource type="AudioStream" uid="uid://byu3yy8uqku23" path="res://assets/audio/switch8.ogg" id="10_kjr00"]
 [ext_resource type="AudioStream" uid="uid://djbewe06o46ud" path="res://assets/audio/switch9.ogg" id="11_gkuy3"]
 [ext_resource type="AudioStream" uid="uid://p2kgkpaxlkpk" path="res://assets/audio/switch10.ogg" id="12_wndv3"]
+[ext_resource type="Texture2D" uid="uid://del1prn0vcatf" path="res://scenes/game_object/experience_vial/experience_vial.png" id="13_vial"]
 
 [sub_resource type="Animation" id="Animation_agads"]
 length = 0.001
@@ -112,8 +113,9 @@ border_width_bottom = 2
 border_color = Color(0.8, 0.8, 0.8, 0)
 
 [node name="MetaUpgradeCard" type="PanelContainer" unique_id=640280635 groups=["meta_upgrade_card"]]
-custom_minimum_size = Vector2(170, 0)
-pivot_offset = Vector2(75, 75)
+custom_minimum_size = Vector2(144, 0)
+pivot_offset = Vector2(72, 68)
+mouse_filter = 1
 script = ExtResource("1_2np22")
 
 [node name="ClickPlayerComponent" parent="." unique_id=36006015 instance=ExtResource("2_m46uq")]
@@ -125,14 +127,15 @@ libraries/ = SubResource("AnimationLibrary_han60")
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=199960096]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1178065144]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 5
 
 [node name="PanelContainer" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=1915945348]
 layout_mode = 2
@@ -143,7 +146,7 @@ theme_type_variation = &"AlternatePanelContainer"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 16
 text = "test-name"
 horizontal_alignment = 1
 vertical_alignment = 2
@@ -155,22 +158,26 @@ custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_vertical = 3
 theme_type_variation = &"BlueOutlineLabel"
+theme_override_font_sizes/font_size = 11
 text = "blah blah blah blah blah blah blah blah blah"
 autowrap_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=839632009]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = -1
+theme_override_constants/separation = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/VBoxContainer" unique_id=7640497]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
 
 [node name="ProgressLabel" type="Label" parent="MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=2099068592]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
 theme_type_variation = &"BlueOutlineLabel"
+theme_override_font_sizes/font_size = 11
 text = "50/200"
 
 [node name="CountLabel" type="Label" parent="MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1013799512]
@@ -178,8 +185,19 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"BlueOutlineLabel"
+theme_override_font_sizes/font_size = 11
 text = "x0"
 horizontal_alignment = 2
+
+[node name="CostIcon" type="TextureRect" parent="MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("13_vial")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/VBoxContainer" unique_id=1876629069]
 layout_mode = 2
@@ -188,6 +206,7 @@ mouse_filter = 2
 [node name="ProgressBar" type="ProgressBar" parent="MarginContainer/VBoxContainer/VBoxContainer/MarginContainer" unique_id=406931886]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_3rnxy")
 max_value = 1.0
 value = 0.5
@@ -196,4 +215,5 @@ show_percentage = false
 [node name="PurchaseButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=523681432]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 1
 text = "Purchase"

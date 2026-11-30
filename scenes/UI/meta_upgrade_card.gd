@@ -6,6 +6,7 @@ extends PanelContainer
 @onready var purchase_button = %PurchaseButton
 @onready var progress_label = %ProgressLabel
 @onready var count_label = %CountLabel
+@onready var cost_icon: TextureRect = %CostIcon
 
 var upgrade: MetaUpgrade
 
@@ -22,9 +23,9 @@ func set_meta_upgrade(upgrade: MetaUpgrade):
 
 
 func update_progress():
-	var current_quantity: int = 0
-	if MetaProgression.save_data["meta_upgrades"].has(self.upgrade.id):
-		current_quantity = int(MetaProgression.save_data["meta_upgrades"][upgrade.id]["quantity"])
+	if upgrade == null:
+		return
+	var current_quantity: int = MetaProgression.get_upgrade_count(upgrade.id)
 	var max_quantity: int = max(upgrade.max_quantity, 1)
 	var is_maxed: bool = current_quantity >= max_quantity
 	var currency: int = MetaProgression.get_currency()
@@ -35,9 +36,11 @@ func update_progress():
 	if is_maxed:
 		purchase_button.text = "Max"
 		count_label.text = "Maxed"
+		cost_icon.visible = false
 	else:
 		purchase_button.text = "Purchase (%d)" % upgrade.experience_cost
 		count_label.text = "Cost: %d" % upgrade.experience_cost
+		cost_icon.visible = true
 	progress_label.text = "Lv. %d/%d" % [current_quantity, max_quantity]
 
 

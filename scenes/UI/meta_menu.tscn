@@ -5,6 +5,12 @@
 [ext_resource type="Script" uid="uid://duaompf8lc526" path="res://resources/meta_upgrades/meta_upgrade.gd" id="2_b3gf2"]
 [ext_resource type="TileSet" uid="uid://dbgfvyo2782sy" path="res://resources/tileset.tres" id="2_myj8k"]
 [ext_resource type="Resource" uid="uid://rbcha67jecm5" path="res://resources/meta_upgrades/health_regeneration.tres" id="3_0yo8i"]
+[ext_resource type="Resource" path="res://resources/meta_upgrades/base_damage.tres" id="6_dmg"]
+[ext_resource type="Resource" path="res://resources/meta_upgrades/max_health.tres" id="7_hp"]
+[ext_resource type="Resource" path="res://resources/meta_upgrades/move_speed.tres" id="8_spd"]
+[ext_resource type="Resource" path="res://resources/meta_upgrades/pickup_range.tres" id="9_rng"]
+[ext_resource type="Resource" path="res://resources/meta_upgrades/starting_rerolls.tres" id="10_reroll"]
+[ext_resource type="Resource" path="res://resources/meta_upgrades/revival.tres" id="11_revive"]
 [ext_resource type="PackedScene" uid="uid://vhrxag330sdg" path="res://scenes/UI/meta_upgrade_card.tscn" id="4_1gs0c"]
 [ext_resource type="PackedScene" uid="uid://b8bjfj7v8ib6h" path="res://scenes/UI/vignette.tscn" id="4_smk1l"]
 [ext_resource type="Texture2D" uid="uid://del1prn0vcatf" path="res://scenes/game_object/experience_vial/experience_vial.png" id="5_vial"]
@@ -12,7 +18,7 @@
 [node name="MetaMenu" type="CanvasLayer" unique_id=1400415291]
 layer = 2
 script = ExtResource("1_w8q70")
-upgrades = Array[ExtResource("2_b3gf2")]([ExtResource("2_6jbhg"), ExtResource("3_0yo8i")])
+upgrades = Array[ExtResource("2_b3gf2")]([ExtResource("2_6jbhg"), ExtResource("3_0yo8i"), ExtResource("6_dmg"), ExtResource("7_hp"), ExtResource("8_spd"), ExtResource("9_rng"), ExtResource("10_reroll"), ExtResource("11_revive")])
 
 [node name="Layer0" type="TileMapLayer" parent="." unique_id=1751018807]
 use_parent_material = true
@@ -24,33 +30,27 @@ tile_set = ExtResource("2_myj8k")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 42.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="ScrollContainer" unique_id=1840728676]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 48
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 16
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
 
 [node name="GridContainer" type="GridContainer" parent="ScrollContainer/MarginContainer" unique_id=1298756814]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 6
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 16
-columns = 2
-
-[node name="MetaUpgradeCard" parent="ScrollContainer/MarginContainer/GridContainer" unique_id=2076126746 instance=ExtResource("4_1gs0c")]
-layout_mode = 2
-
-[node name="MetaUpgradeCard2" parent="ScrollContainer/MarginContainer/GridContainer" unique_id=1948036134 instance=ExtResource("4_1gs0c")]
-layout_mode = 2
-
-[node name="MetaUpgradeCard3" parent="ScrollContainer/MarginContainer/GridContainer" unique_id=643507013 instance=ExtResource("4_1gs0c")]
-layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=2053049968]
 anchors_preset = 10
@@ -66,6 +66,7 @@ theme_override_constants/margin_bottom = 12
 [node name="TopBar" type="HBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="BackButton" type="Button" parent="MarginContainer/TopBar" unique_id=1072719324]
 unique_name_in_owner = true
@@ -79,6 +80,13 @@ text = "Back"
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
+
+[node name="RefundButton" type="Button" parent="MarginContainer/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+text = "Refund All"
 
 [node name="CurrencyPanel" type="PanelContainer" parent="MarginContainer/TopBar"]
 layout_mode = 2

@@ -2,11 +2,13 @@ extends Node
 class_name HealthComponent
 
 signal died
+signal revived
 signal health_changed
 signal health_decreased
 
 @export var max_health: float = 10
 var current_health
+var revivals_remaining: int = 0
 
 
 func _ready():
@@ -42,5 +44,11 @@ func get_health_percent():
 
 func check_death():
 	if current_health == 0:
+		if revivals_remaining > 0:
+			revivals_remaining -= 1
+			current_health = max(ceil(max_health * 0.5), 1.0)
+			health_changed.emit()
+			revived.emit()
+			return
 		died.emit()
 		owner.queue_free()

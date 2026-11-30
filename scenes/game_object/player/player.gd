@@ -3,6 +3,13 @@ extends CharacterBody2D
 const DASH_SPEED_MULTIPLIER: float = 2.8
 const BASE_DASH_COOLDOWN: float = 2.0
 const GHOST_SPAWN_INTERVAL: float = 0.04
+const REVIVE_INVULN_DURATION: float = 1.5
+const REVIVE_KNOCKBACK_RADIUS: float = 180.0
+const REVIVE_KNOCKBACK_FORCE: float = 320.0
+const META_MAX_HEALTH_PER_RANK: float = 2.0
+const META_MOVE_SPEED_PER_RANK: float = 0.05
+
+var floating_text_scene: PackedScene = preload("res://scenes/UI/floating_text.tscn")
 
 @export var arena_time_manager: Node
 
@@ -26,11 +33,13 @@ var is_dashing: bool = false
 var dash_direction: Vector2 = Vector2.RIGHT
 var last_facing_direction: Vector2 = Vector2.RIGHT
 var ghost_spawn_timer: float = 0.0
+var revive_invuln_timer: float = 0.0
 
 func _ready():
 	if arena_time_manager != null:
 		arena_time_manager.arena_difficulty_increased.connect(on_arena_difficulty_increased)
 	base_speed = velocity_component.max_speed
+	_apply_meta_upgrades()
 	if pickup_collision_shape.shape is CircleShape2D:
 		pickup_collision_shape.shape = pickup_collision_shape.shape.duplicate()
 		base_pickup_radius = (pickup_collision_shape.shape as CircleShape2D).radius
@@ -42,11 +51,33 @@ func _ready():
 	dash_duration_timer.timeout.connect(on_dash_duration_timeout)
 	health_component.health_decreased.connect(on_health_decreased)
 	health_component.health_changed.connect(on_health_changed)
+	health_component.revived.connect(on_revived)
 	GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
 	update_pickup_radius()
 	update_health_display()
 
+
+func _apply_meta_upgrades() -> void:
+	if MetaProgression == null:
+		return
+	var meta_max_health: int = MetaProgression.get_upgrade_count("max_health")
+	if meta_max_health > 0:
+		health_component.increase_max_health(float(meta_max_health) * META_MAX_HEALTH_PER_RANK, true)
+	var meta_move_speed: int = MetaProgression.get_upgrade_count("move_speed")
+	if meta_move_speed > 0:
+		base_speed = base_speed * (1.0 + (float(meta_move_speed) * META_MOVE_SPEED_PER_RANK))
+		velocity_component.max_speed = base_speed
+	health_component.revivals_remaining = MetaProgression.get_upgrade_count("revival")
+
+
+func is_invulnerable() -> bool:
+	return is_dashing or revive_invuln_timer > 0.0
+
 func _physics_process(delta: float):
+	if revive_invuln_timer > 0.0:
+		revive_invuln_timer = max(revive_invuln_timer - delta, 0.0)
+		if revive_invuln_timer <= 0.0 and !is_dashing:
+			visuals.modulate = Color.WHITE
 	var movement_vector: Vector2 = get_movement_vector()
 	var direction: Vector2 = movement_vector.normalized()
 	if direction != Vector2.ZERO:
@@ -129,7 +160,7 @@ func get_movement_vector():
 
 
 func check_deal_damage():
-	if is_dashing or number_colliding_bodies == 0 || !damager_interval_timer.is_stopped():
+	if is_invulnerable() or number_colliding_bodies == 0 || !damager_interval_timer.is_stopped():
 		return
 	var damage_amount: float = player_stats_component.calculate_damage_taken(1.0)
 	health_component.damage(damage_amount)
@@ -157,7 +188,7 @@ func on_body_exited(other_body: Node2D):
 func on_collision_area_entered(other_area: Area2D) -> void:
 	if not other_area is EnemyProjectile:
 		return
-	if is_dashing:
+	if is_invulnerable():
 		return
 	var projectile := other_area as EnemyProjectile
 	if damager_interval_timer.is_stopped():
@@ -165,6 +196,51 @@ func on_collision_area_entered(other_area: Area2D) -> void:
 		health_component.damage(damage_amount)
 		damager_interval_timer.start()
 	projectile.on_hit_player()
+
+
+func on_revived() -> void:
+	revive_invuln_timer = REVIVE_INVULN_DURATION
+	visuals.modulate = Color(1.0, 0.92, 0.45, 0.85)
+	var radius_sq: float = REVIVE_KNOCKBACK_RADIUS * REVIVE_KNOCKBACK_RADIUS
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if !(enemy is Node2D) or !is_instance_valid(enemy):
+			continue
+		var enemy_node := enemy as Node2D
+		if enemy_node.global_position.distance_squared_to(global_position) > radius_sq:
+			continue
+		var vel_comp := enemy_node.get_node_or_null("VelocityComponent")
+		if vel_comp != null and vel_comp.has_method("apply_knockback"):
+			var dir: Vector2 = (enemy_node.global_position - global_position).normalized()
+			if dir == Vector2.ZERO:
+				dir = Vector2.RIGHT
+			vel_comp.apply_knockback(dir, REVIVE_KNOCKBACK_FORCE)
+
+	var foreground := get_tree().get_first_node_in_group("foreground_layer")
+	if foreground != null:
+		_spawn_revive_vfx(foreground)
+		var text := floating_text_scene.instantiate() as Node2D
+		foreground.add_child(text)
+		text.global_position = global_position + Vector2(0, -14)
+		text.start("REVIVED!", true, Color(1.0, 0.9, 0.35, 1.0))
+
+
+func _spawn_revive_vfx(foreground: Node) -> void:
+	var ring := Polygon2D.new()
+	var points := PackedVector2Array()
+	var segments: int = 24
+	for i in segments:
+		var angle: float = (float(i) / float(segments)) * TAU
+		points.append(Vector2.RIGHT.rotated(angle) * REVIVE_KNOCKBACK_RADIUS)
+	ring.polygon = points
+	ring.color = Color(1.0, 0.88, 0.35, 0.4)
+	foreground.add_child(ring)
+	ring.global_position = global_position
+	ring.scale = Vector2(0.08, 0.08)
+	var tween := ring.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(ring, "scale", Vector2.ONE, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(ring, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(ring.queue_free)
 
 
 func on_damage_interval_timer_timeout():

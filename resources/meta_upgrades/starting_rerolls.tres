@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MetaUpgrade" format=3]
+
+[ext_resource type="Script" uid="uid://duaompf8lc526" path="res://resources/meta_upgrades/meta_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "starting_rerolls"
+max_quantity = 3
+experience_cost = 80
+title = "Fate Reroll"
+description = "Grants +1 level-up reroll per run per level."

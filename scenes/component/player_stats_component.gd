@@ -14,22 +14,34 @@ const ARMOR_REDUCTION_PER_STACK: float = 0.15
 const CRIT_CHANCE_PER_STACK: float = 0.08
 const ATTACK_AREA_PER_STACK: float = 0.12
 const COOLDOWN_REDUCTION_PER_STACK: float = 0.08
+const META_DAMAGE_PER_STACK: float = 0.08
+const META_PICKUP_RANGE_PER_STACK: float = 0.15
 
 var damage_multiplier: float = 1.0
 var cooldown_multiplier: float = 1.0
 var area_multiplier: float = 1.0
 var crit_chance: float = 0.0
 var armor_reduction: float = 0.0
+var base_pickup_radius_multiplier: float = 1.0
 var pickup_radius_multiplier: float = 1.0
 
 
 func _ready() -> void:
+	apply_meta_upgrades()
 	if GameEvents != null:
 		GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
 
 
+func apply_meta_upgrades(character_damage_bonus: float = 0.0) -> void:
+	var meta_damage_ranks: int = MetaProgression.get_upgrade_count("base_damage") if MetaProgression != null else 0
+	var meta_pickup_ranks: int = MetaProgression.get_upgrade_count("pickup_range") if MetaProgression != null else 0
+	damage_multiplier = 1.0 + (float(meta_damage_ranks) * META_DAMAGE_PER_STACK) + character_damage_bonus
+	base_pickup_radius_multiplier = 1.0 + (float(meta_pickup_ranks) * META_PICKUP_RANGE_PER_STACK)
+	pickup_radius_multiplier = base_pickup_radius_multiplier
+
+
 func apply_upgrades(current_upgrades: Dictionary) -> void:
-	pickup_radius_multiplier = 1.0 + (get_upgrade_quantity(current_upgrades, "pickup_radius") * PICKUP_RADIUS_PER_STACK)
+	pickup_radius_multiplier = base_pickup_radius_multiplier * (1.0 + (get_upgrade_quantity(current_upgrades, "pickup_radius") * PICKUP_RADIUS_PER_STACK))
 	armor_reduction = min(get_upgrade_quantity(current_upgrades, "armor") * ARMOR_REDUCTION_PER_STACK, MAX_ARMOR_REDUCTION)
 	crit_chance = min(get_upgrade_quantity(current_upgrades, "crit_chance") * CRIT_CHANCE_PER_STACK, MAX_CRIT_CHANCE)
 	area_multiplier = 1.0 + (get_upgrade_quantity(current_upgrades, "attack_area") * ATTACK_AREA_PER_STACK)
