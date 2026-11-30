@@ -12,7 +12,7 @@ func _ready():
 func on_play_pressed():
 	ScreenTransition.transition()
 	await ScreenTransition.transition_halfway
-	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
+	get_tree().change_scene_to_file("res://scenes/UI/run_setup_menu.tscn")
 
 
 func on_upgrades_pressed():

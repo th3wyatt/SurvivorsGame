@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Script" path="res://resources/characters/character_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dsmkkhbescva2" path="res://scenes/game_object/player/player.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/upgrades/sword.tres" id="3_ability"]
+
+[resource]
+script = ExtResource("1_script")
+id = "knight"
+display_name = "Knight"
+description = "Balanced stalwart with quick sword slashes and +2 bonus Max HP."
+sprite_texture = ExtResource("2_tex")
+starting_ability = ExtResource("3_ability")
+max_health = 12.0
+base_speed = 90.0
+damage_bonus = 0.0
+unlock_cost = 0

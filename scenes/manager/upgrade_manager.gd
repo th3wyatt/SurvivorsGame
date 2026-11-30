@@ -19,6 +19,7 @@ var active_upgrade_screen: Node = null
 var pending_level_ups: int = 0
 var pending_chests: int = 0
 
+var upgrade_sword = preload("res://resources/upgrades/sword.tres")
 var upgrade_axe = preload("res://resources/upgrades/axe.tres")
 var upgrade_axe_damage = preload("res://resources/upgrades/axe_damage.tres")
 var upgrade_sword_rate = preload("res://resources/upgrades/sword_rate.tres")
@@ -58,14 +59,21 @@ func _ready():
 		evolution_inferno_meteor,
 		evolution_tempest_storm,
 	]
+	var starting_ability: Ability = null
+	if RunConfig != null and RunConfig.selected_character != null:
+		starting_ability = RunConfig.selected_character.starting_ability
+
 	upgrade_pool.add_item(upgrade_axe, 10)
 	upgrade_pool.add_item(upgrade_anvil, 10)
 	upgrade_pool.add_item(upgrade_fireball, 10)
 	upgrade_pool.add_item(upgrade_frost_aura, 10)
 	upgrade_pool.add_item(upgrade_lightning, 10)
 	upgrade_pool.add_item(upgrade_orbital_shield, 10)
-	upgrade_pool.add_item(upgrade_sword_rate, 10)
-	upgrade_pool.add_item(upgrade_sword_damage, 10)
+	if starting_ability == null or starting_ability.id == "sword":
+		upgrade_pool.add_item(upgrade_sword_rate, 10)
+		upgrade_pool.add_item(upgrade_sword_damage, 10)
+	else:
+		upgrade_pool.add_item(upgrade_sword, 10)
 	upgrade_pool.add_item(upgrade_player_speed, 5)
 	upgrade_pool.add_item(upgrade_pickup_radius, 5)
 	upgrade_pool.add_item(upgrade_max_health, 5)
@@ -73,11 +81,28 @@ func _ready():
 	upgrade_pool.add_item(upgrade_crit_chance, 5)
 	upgrade_pool.add_item(upgrade_attack_area, 5)
 	upgrade_pool.add_item(upgrade_cooldown_reduction, 5)
+
+	if starting_ability != null and starting_ability.id != "sword":
+		_register_starting_ability(starting_ability)
 	
 	if experience_manager != null:
 		experience_manager.level_up.connect(on_level_up)
 	if GameEvents != null:
 		GameEvents.treasure_chest_collected.connect(on_treasure_chest_collected)
+
+
+func _register_starting_ability(ability: Ability) -> void:
+	if ability == null:
+		return
+	current_upgrades[ability.id] = {
+		"resource": ability,
+		"quantity": 1,
+	}
+	for entry in upgrade_pool.items.duplicate():
+		var existing := entry["item"] as AbilityUpgrade
+		if existing != null and existing.id == ability.id:
+			upgrade_pool.remove_item(existing)
+	update_upgrade_pool(ability)
 
 
 func _add_to_pool_unique(upgrade: AbilityUpgrade, weight: int) -> void:
@@ -112,7 +137,10 @@ func apply_upgrade(upgrade: AbilityUpgrade):
 
 
 func update_upgrade_pool(chosen_upgrade: AbilityUpgrade):
-	if chosen_upgrade.id == upgrade_axe.id:
+	if chosen_upgrade.id == upgrade_sword.id:
+		_add_to_pool_unique(upgrade_sword_rate, 10)
+		_add_to_pool_unique(upgrade_sword_damage, 10)
+	elif chosen_upgrade.id == upgrade_axe.id:
 		_add_to_pool_unique(upgrade_axe_damage, 10)
 	elif chosen_upgrade.id == upgrade_anvil.id:
 		_add_to_pool_unique(upgrade_anvil_count, 10)

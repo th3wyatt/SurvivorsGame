@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Script" path="res://resources/characters/character_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://resources/characters/berserker.png" id="2_tex"]
+[ext_resource type="Resource" uid="uid://p3vap8qeyjry" path="res://resources/upgrades/axe.tres" id="3_ability"]
+
+[resource]
+script = ExtResource("1_script")
+id = "berserker"
+display_name = "Berserker"
+description = "Fierce glass cannon wielding spinning axes with +15% ability damage."
+sprite_texture = ExtResource("2_tex")
+starting_ability = ExtResource("3_ability")
+max_health = 8.0
+base_speed = 95.0
+damage_bonus = 0.15
+unlock_cost = 50

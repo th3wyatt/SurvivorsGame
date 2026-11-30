@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3]
+
+[ext_resource type="Script" path="res://resources/characters/character_definition.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://resources/characters/storm_mage.png" id="2_tex"]
+[ext_resource type="Resource" path="res://resources/upgrades/lightning.tres" id="3_ability"]
+
+[resource]
+script = ExtResource("1_script")
+id = "storm_mage"
+display_name = "Storm Mage"
+description = "Nimble arcanist commanding chain lightning with +10% base move speed."
+sprite_texture = ExtResource("2_tex")
+starting_ability = ExtResource("3_ability")
+max_health = 10.0
+base_speed = 99.0
+damage_bonus = 0.05
+unlock_cost = 100

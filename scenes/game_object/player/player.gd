@@ -39,6 +39,8 @@ func _ready():
 	if arena_time_manager != null:
 		arena_time_manager.arena_difficulty_increased.connect(on_arena_difficulty_increased)
 	base_speed = velocity_component.max_speed
+	if RunConfig != null and RunConfig.selected_character != null:
+		apply_character_definition(RunConfig.selected_character)
 	_apply_meta_upgrades()
 	if pickup_collision_shape.shape is CircleShape2D:
 		pickup_collision_shape.shape = pickup_collision_shape.shape.duplicate()
@@ -55,6 +57,24 @@ func _ready():
 	GameEvents.ability_upgrade_added.connect(on_ability_upgrade_added)
 	update_pickup_radius()
 	update_health_display()
+
+
+func apply_character_definition(character: CharacterDefinition) -> void:
+	if character == null:
+		return
+	if character.sprite_texture != null:
+		sprite.texture = character.sprite_texture
+	health_component.max_health = character.max_health
+	health_component.current_health = character.max_health
+	base_speed = character.base_speed
+	velocity_component.max_speed = base_speed
+	player_stats_component.apply_meta_upgrades(character.damage_bonus)
+
+	if character.starting_ability != null and character.starting_ability.ability_controller_scene != null:
+		for child in abilities.get_children():
+			abilities.remove_child(child)
+			child.queue_free()
+		abilities.add_child(character.starting_ability.ability_controller_scene.instantiate())
 
 
 func _apply_meta_upgrades() -> void:
