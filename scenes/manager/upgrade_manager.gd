@@ -13,6 +13,8 @@ var evolutions: Array[AbilityEvolution] = []
 var unlocked_evolutions: Dictionary = {}
 var rerolls_remaining: int = BASE_REROLLS
 var last_offered_upgrades: Array[AbilityUpgrade] = []
+var active_upgrade_screen: Node = null
+var pending_level_ups: int = 0
 
 var upgrade_axe = preload("res://resources/upgrades/axe.tres")
 var upgrade_axe_damage = preload("res://resources/upgrades/axe_damage.tres")
@@ -73,8 +75,21 @@ func _ready():
 		experience_manager.level_up.connect(on_level_up)
 
 
+func _add_to_pool_unique(upgrade: AbilityUpgrade, weight: int) -> void:
+	if upgrade == null:
+		return
+	for entry in upgrade_pool.items:
+		var existing := entry["item"] as AbilityUpgrade
+		if existing != null and existing.id == upgrade.id:
+			return
+	upgrade_pool.add_item(upgrade, weight)
+
+
 func apply_upgrade(upgrade: AbilityUpgrade):
 	var has_upgrade = current_upgrades.has(upgrade.id)
+	if has_upgrade and upgrade.max_quantity > 0 and current_upgrades[upgrade.id]["quantity"] >= upgrade.max_quantity:
+		upgrade_pool.remove_item(upgrade)
+		return
 	if !has_upgrade:
 		current_upgrades[upgrade.id] = {
 			"resource": upgrade,
@@ -85,7 +100,7 @@ func apply_upgrade(upgrade: AbilityUpgrade):
 
 	if upgrade.max_quantity > 0:
 		var current_quantity = current_upgrades[upgrade.id]["quantity"]
-		if current_quantity == upgrade.max_quantity:
+		if current_quantity >= upgrade.max_quantity:
 			upgrade_pool.remove_item(upgrade)
 	update_upgrade_pool(upgrade)
 	GameEvents.emit_ability_upgrade_added(upgrade, current_upgrades)
@@ -93,22 +108,22 @@ func apply_upgrade(upgrade: AbilityUpgrade):
 
 func update_upgrade_pool(chosen_upgrade: AbilityUpgrade):
 	if chosen_upgrade.id == upgrade_axe.id:
-		upgrade_pool.add_item(upgrade_axe_damage, 10)
+		_add_to_pool_unique(upgrade_axe_damage, 10)
 	elif chosen_upgrade.id == upgrade_anvil.id:
-		upgrade_pool.add_item(upgrade_anvil_count, 10)
+		_add_to_pool_unique(upgrade_anvil_count, 10)
 	elif chosen_upgrade.id == upgrade_fireball.id:
-		upgrade_pool.add_item(upgrade_fireball_damage, 10)
-		upgrade_pool.add_item(upgrade_fireball_count, 10)
-		upgrade_pool.add_item(upgrade_fireball_size, 10)
+		_add_to_pool_unique(upgrade_fireball_damage, 10)
+		_add_to_pool_unique(upgrade_fireball_count, 10)
+		_add_to_pool_unique(upgrade_fireball_size, 10)
 	elif chosen_upgrade.id == upgrade_frost_aura.id:
-		upgrade_pool.add_item(upgrade_frost_aura_damage, 10)
-		upgrade_pool.add_item(upgrade_frost_aura_radius, 10)
+		_add_to_pool_unique(upgrade_frost_aura_damage, 10)
+		_add_to_pool_unique(upgrade_frost_aura_radius, 10)
 	elif chosen_upgrade.id == upgrade_lightning.id:
-		upgrade_pool.add_item(upgrade_lightning_damage, 10)
-		upgrade_pool.add_item(upgrade_lightning_chains, 10)
+		_add_to_pool_unique(upgrade_lightning_damage, 10)
+		_add_to_pool_unique(upgrade_lightning_chains, 10)
 	elif chosen_upgrade.id == upgrade_orbital_shield.id:
-		upgrade_pool.add_item(upgrade_orbital_shield_count, 10)
-		upgrade_pool.add_item(upgrade_orbital_shield_speed, 10)
+		_add_to_pool_unique(upgrade_orbital_shield_count, 10)
+		_add_to_pool_unique(upgrade_orbital_shield_speed, 10)
 	check_evolution_unlocks()
 
 
@@ -120,27 +135,30 @@ func check_evolution_unlocks() -> void:
 			continue
 		if evolution.is_unlocked_by(current_upgrades):
 			unlocked_evolutions[evolution.id] = true
-			upgrade_pool.add_item(evolution, EVOLUTION_WEIGHT)
+			_add_to_pool_unique(evolution, EVOLUTION_WEIGHT)
 
 
 func pick_upgrades(exclude_previous: Array[AbilityUpgrade] = []) -> Array[AbilityUpgrade]:
 	var chosen_upgrades: Array[AbilityUpgrade] = []
-	var combined_exclusions: Array = []
+	var chosen_ids: Dictionary = {}
+	var preferred_exclusions: Array = []
 	for prev in exclude_previous:
-		combined_exclusions.append(prev)
+		if prev != null and !(prev in preferred_exclusions):
+			preferred_exclusions.append(prev)
 
 	for i in 3:
-		if upgrade_pool.items.size() == chosen_upgrades.size():
-			break
-		var chosen_upgrade: AbilityUpgrade = null
-		if combined_exclusions.size() < upgrade_pool.items.size():
-			chosen_upgrade = upgrade_pool.pick_item(combined_exclusions) as AbilityUpgrade
-		if chosen_upgrade == null:
-			chosen_upgrade = upgrade_pool.pick_item(chosen_upgrades) as AbilityUpgrade
-		if chosen_upgrade == null:
+		var chosen_upgrade: AbilityUpgrade = upgrade_pool.pick_item(preferred_exclusions) as AbilityUpgrade
+		if chosen_upgrade == null or chosen_ids.has(chosen_upgrade.id):
+			var strict_exclusions: Array = []
+			for existing in chosen_upgrades:
+				strict_exclusions.append(existing)
+			chosen_upgrade = upgrade_pool.pick_item(strict_exclusions) as AbilityUpgrade
+		if chosen_upgrade == null or chosen_ids.has(chosen_upgrade.id):
 			break
 		chosen_upgrades.append(chosen_upgrade)
-		combined_exclusions.append(chosen_upgrade)
+		chosen_ids[chosen_upgrade.id] = true
+		if !(chosen_upgrade in preferred_exclusions):
+			preferred_exclusions.append(chosen_upgrade)
 
 	return chosen_upgrades
 
@@ -154,7 +172,15 @@ func reroll_upgrades(previous_upgrades: Array[AbilityUpgrade]) -> Array[AbilityU
 
 
 func on_level_up(current_level: int):
+	if active_upgrade_screen != null and is_instance_valid(active_upgrade_screen):
+		pending_level_ups += 1
+		return
+	_open_upgrade_screen()
+
+
+func _open_upgrade_screen() -> void:
 	var upgrade_screen_instance = upgrade_screen_scene.instantiate()
+	active_upgrade_screen = upgrade_screen_instance
 	add_child(upgrade_screen_instance)
 	last_offered_upgrades = pick_upgrades()
 	upgrade_screen_instance.set_ability_upgrades(last_offered_upgrades)
@@ -162,6 +188,14 @@ func on_level_up(current_level: int):
 	upgrade_screen_instance.upgrade_selected.connect(on_upgrade_selected)
 	upgrade_screen_instance.reroll_requested.connect(on_reroll_requested.bind(upgrade_screen_instance))
 	upgrade_screen_instance.skip_requested.connect(on_skip_requested)
+	upgrade_screen_instance.tree_exited.connect(on_upgrade_screen_closed)
+
+
+func on_upgrade_screen_closed() -> void:
+	active_upgrade_screen = null
+	if pending_level_ups > 0:
+		pending_level_ups -= 1
+		call_deferred("_open_upgrade_screen")
 
 
 func on_upgrade_selected(upgrade: AbilityUpgrade):

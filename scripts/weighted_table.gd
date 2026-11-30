@@ -6,6 +6,12 @@ var weight_sum = 0
 
 
 func add_item(item, weight: int):
+	for existing in items:
+		if existing["item"] == item:
+			weight_sum -= existing["weight"]
+			existing["weight"] = weight
+			weight_sum += weight
+			return
 	weight_sum += weight
 	items.append(
 		{
@@ -34,6 +40,9 @@ func pick_item(exclude: Array = []):
 			adjusted_items.append(item)
 			adjusted_weight_sum += item["weight"]
 	
+	if adjusted_items.is_empty() or adjusted_weight_sum <= 0:
+		return null
+
 	var chosen_weight = randi_range(1, adjusted_weight_sum)
 	var iteration_sum = 0
 	for item in adjusted_items:

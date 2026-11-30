@@ -139,3 +139,41 @@ func test_skip_heals_player_and_applies_no_upgrade():
 	manager.on_skip_requested()
 	assert_almost_eq(player.health_component.current_health, hp_before + 1.0, 0.001)
 	assert_eq(manager.current_upgrades.size(), 0)
+
+
+func test_pick_upgrades_never_returns_duplicates_even_under_small_pool_or_repeated_adds():
+	var manager := UPGRADE_MANAGER_SCENE.instantiate()
+	add_child_autofree(manager)
+
+	# Repeatedly applying maxed unlock must not duplicate follow-ups in pool
+	manager.apply_upgrade(manager.upgrade_fireball)
+	manager.apply_upgrade(manager.upgrade_fireball)
+
+	var seen_pool_ids: Dictionary = {}
+	for entry in manager.upgrade_pool.items:
+		var u := entry["item"] as AbilityUpgrade
+		assert_false(seen_pool_ids.has(u.id))
+		seen_pool_ids[u.id] = true
+
+	# Stress test 200 rolls + rerolls across full and tiny pools
+	var previous: Array[AbilityUpgrade] = []
+	for _i in 200:
+		var roll: Array[AbilityUpgrade] = manager.pick_upgrades(previous)
+		var roll_ids: Dictionary = {}
+		for u in roll:
+			assert_false(roll_ids.has(u.id))
+			roll_ids[u.id] = true
+		previous = roll
+
+	# Shrink pool to 4 items and reroll against 3 excluded items
+	while manager.upgrade_pool.items.size() > 4:
+		manager.upgrade_pool.remove_item(manager.upgrade_pool.items[0]["item"])
+	var small_first: Array[AbilityUpgrade] = manager.pick_upgrades()
+	for _j in 50:
+		var small_reroll: Array[AbilityUpgrade] = manager.pick_upgrades(small_first)
+		assert_eq(small_reroll.size(), 3)
+		var ids: Dictionary = {}
+		for u in small_reroll:
+			assert_false(ids.has(u.id))
+			ids[u.id] = true
+		small_first = small_reroll

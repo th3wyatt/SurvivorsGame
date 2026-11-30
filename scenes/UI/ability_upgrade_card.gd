@@ -1,5 +1,6 @@
 extends PanelContainer
 
+signal selecting
 signal selected
 
 @onready var name_label: Label = %NameLabel
@@ -24,6 +25,7 @@ func play_in(delay: float = 0):
 
 
 func play_discard():
+	disabled = true
 	$AnimationPlayer.play("discard")
 
 
@@ -38,6 +40,7 @@ func set_ability_upgrade(upgrade: AbilityUpgrade):
 
 func select_card():
 	disabled = true
+	selecting.emit()
 	$AnimationPlayer.play("selected")
 	
 	for other_card in get_tree().get_nodes_in_group("upgrade_card"):

@@ -11,6 +11,7 @@ signal skip_requested
 @onready var skip_button: Button = %SkipButton
 
 var is_closing: bool = false
+var has_emitted_result: bool = false
 
 
 func _ready():
@@ -30,8 +31,15 @@ func set_ability_upgrades(upgrades: Array[AbilityUpgrade]):
 		card_container.add_child(card_instance)
 		card_instance.set_ability_upgrade(upgrade)
 		card_instance.play_in(delay)
+		card_instance.selecting.connect(on_card_selecting)
 		card_instance.selected.connect(on_upgrade_selected.bind(upgrade))
 		delay += 0.15
+
+
+func on_card_selecting() -> void:
+	is_closing = true
+	reroll_button.disabled = true
+	skip_button.disabled = true
 
 
 func set_rerolls_remaining(count: int) -> void:
@@ -53,8 +61,9 @@ func _close_screen() -> void:
 
 
 func on_upgrade_selected(upgrade: AbilityUpgrade):
-	if is_closing:
+	if has_emitted_result:
 		return
+	has_emitted_result = true
 	upgrade_selected.emit(upgrade)
 	_close_screen()
 
