@@ -85,6 +85,7 @@ func on_timer_timeout() -> void:
 			fireball.hitbox_component.is_crit = damage_result["is_crit"]
 		else:
 			fireball.hitbox_component.damage = raw_damage
+		fireball.hitbox_component.source_id = "fireball"
 		fireball.hitbox_component.knockback_force = 115.0
 		fireball.hitbox_component.status_effect_type = &"burn"
 		fireball.hitbox_component.status_duration = 2.5

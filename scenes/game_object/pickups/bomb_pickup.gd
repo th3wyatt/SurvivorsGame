@@ -36,6 +36,8 @@ func collect_pickup() -> int:
 		var hc := enemy.get_node_or_null("HealthComponent") as HealthComponent
 		if hc != null:
 			hc.damage(blast_damage)
+			if GameEvents != null:
+				GameEvents.emit_damage_dealt("frost_nova", blast_damage, false)
 		var status := enemy.get_node_or_null("StatusEffectComponent") as StatusEffectComponent
 		if status != null:
 			status.apply_status(&"freeze", freeze_duration)

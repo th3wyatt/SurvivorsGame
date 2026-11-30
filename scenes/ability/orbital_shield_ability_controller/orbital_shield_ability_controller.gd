@@ -90,6 +90,7 @@ func refresh_shield_stats() -> void:
 			shield.hitbox_component.is_crit = damage_result["is_crit"]
 		else:
 			shield.hitbox_component.damage = raw_damage
+		shield.hitbox_component.source_id = "orbital_shield"
 		shield.hitbox_component.knockback_force = 125.0
 		var player := get_tree().get_first_node_in_group("player") as Node2D
 		if player != null:

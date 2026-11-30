@@ -117,6 +117,7 @@ func on_timer_timeout() -> void:
 		else:
 			lightning.hitbox_component.damage = raw_damage
 
+		lightning.hitbox_component.source_id = "tempest_storm"
 		lightning.strike_targets(player.global_position, targets)
 
 

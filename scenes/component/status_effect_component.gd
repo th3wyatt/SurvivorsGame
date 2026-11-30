@@ -15,6 +15,7 @@ var floating_text_scene: PackedScene = preload("res://scenes/UI/floating_text.ts
 var burn_timer: float = 0.0
 var burn_damage_per_tick: float = 0.0
 var burn_tick_accumulator: float = 0.0
+var burn_source_id: String = "burn"
 
 var slow_timer: float = 0.0
 var slow_speed_multiplier: float = 1.0
@@ -47,23 +48,28 @@ func _physics_process(delta: float) -> void:
 			burn_tick_accumulator -= BURN_TICK_INTERVAL
 			if health_component != null and burn_damage_per_tick > 0.0:
 				health_component.damage(burn_damage_per_tick)
+				if GameEvents != null and (owner == null or owner.is_in_group("enemy")):
+					GameEvents.emit_damage_dealt(burn_source_id, burn_damage_per_tick, false)
 				_spawn_burn_floating_text(burn_damage_per_tick)
 		if burn_timer <= 0.0:
 			burn_damage_per_tick = 0.0
 			burn_tick_accumulator = 0.0
+			burn_source_id = "burn"
 			changed = true
 
 	if changed:
 		_refresh_modifiers()
 
 
-func apply_status(effect_type: StringName, duration: float, potency: float = 0.0) -> void:
+func apply_status(effect_type: StringName, duration: float, potency: float = 0.0, source_id: String = "") -> void:
 	if duration <= 0.0:
 		return
 	match effect_type:
 		&"burn":
 			burn_timer = max(burn_timer, duration)
 			burn_damage_per_tick = max(burn_damage_per_tick, potency if potency > 0.0 else 2.0)
+			if source_id != "" and source_id != "unknown":
+				burn_source_id = source_id
 		&"slow":
 			slow_timer = max(slow_timer, duration)
 			var target_mult: float = clamp(potency if potency > 0.0 else 0.55, 0.1, 0.95)

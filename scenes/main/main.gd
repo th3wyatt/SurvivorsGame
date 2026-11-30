@@ -29,4 +29,8 @@ func on_player_died():
 	var end_screen_instance = end_screen_scene.instantiate()
 	add_child(end_screen_instance)
 	end_screen_instance.set_defeat()
+	var stats_mgr := get_tree().get_first_node_in_group("run_stats_manager")
+	if stats_mgr != null and stats_mgr.has_method("get_summary") and end_screen_instance.has_method("set_run_stats"):
+		var elapsed: float = float(arena_time_manager.get_time_elapsed()) if arena_time_manager != null else 0.0
+		end_screen_instance.set_run_stats(stats_mgr.get_summary(elapsed))
 	MetaProgression.save()

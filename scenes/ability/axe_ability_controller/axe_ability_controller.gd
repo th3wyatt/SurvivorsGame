@@ -52,6 +52,7 @@ func on_timer_timeout():
 		axe_instance.scale = Vector2.ONE * stats.area_multiplier
 	else:
 		axe_instance.hitbox_component.damage = raw_damage
+	axe_instance.hitbox_component.source_id = "axe"
 	axe_instance.hitbox_component.knockback_force = 110.0
 	
 

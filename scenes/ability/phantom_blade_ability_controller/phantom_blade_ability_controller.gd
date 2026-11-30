@@ -89,6 +89,7 @@ func _spawn_phantom_slash(foreground_layer: Node2D, target_pos: Vector2, slash_a
 	else:
 		sword_instance.hitbox_component.damage = raw_damage
 	var player := get_tree().get_first_node_in_group("player") as Node2D
+	sword_instance.hitbox_component.source_id = "phantom_blade"
 	sword_instance.hitbox_component.knockback_force = 135.0
 	if player != null:
 		sword_instance.hitbox_component.knockback_origin = player.global_position

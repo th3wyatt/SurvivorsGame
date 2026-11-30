@@ -57,6 +57,7 @@ func on_timer_timeout() -> void:
 		aura.hitbox_component.is_crit = damage_result["is_crit"]
 	else:
 		aura.hitbox_component.damage = raw_damage
+	aura.hitbox_component.source_id = "frost_aura"
 	aura.hitbox_component.status_effect_type = &"slow"
 	aura.hitbox_component.status_duration = 1.8
 	aura.hitbox_component.status_potency = 0.55

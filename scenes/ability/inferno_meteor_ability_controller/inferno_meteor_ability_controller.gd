@@ -95,6 +95,7 @@ func on_timer_timeout() -> void:
 			meteor.hitbox_component.is_crit = damage_result["is_crit"]
 		else:
 			meteor.hitbox_component.damage = raw_damage
+		meteor.hitbox_component.source_id = "inferno_meteor"
 		meteor.hitbox_component.knockback_force = 140.0
 		meteor.hitbox_component.status_effect_type = &"burn"
 		meteor.hitbox_component.status_duration = 3.5

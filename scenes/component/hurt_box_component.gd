@@ -24,6 +24,8 @@ func apply_hitbox(hitbox_component: HitboxComponent) -> void:
 		return
 	
 	health_component.damage(hitbox_component.damage)
+	if GameEvents != null and hitbox_component.damage > 0.0 and (owner == null or owner.is_in_group("enemy")):
+		GameEvents.emit_damage_dealt(hitbox_component.source_id, hitbox_component.damage, hitbox_component.is_crit)
 
 	var vel_comp: Node = velocity_component
 	if vel_comp == null and owner != null:
@@ -42,7 +44,8 @@ func apply_hitbox(hitbox_component: HitboxComponent) -> void:
 		status_comp.apply_status(
 			hitbox_component.status_effect_type,
 			hitbox_component.status_duration,
-			hitbox_component.status_potency
+			hitbox_component.status_potency,
+			hitbox_component.source_id
 		)
 	
 	var foreground_layer = get_tree().get_first_node_in_group("foreground_layer")

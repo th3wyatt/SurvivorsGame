@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://scenes/manager/crate_spawner.tscn" id="13_crate_spawner"]
 [ext_resource type="Script" path="res://scenes/main/arena_obstacles.gd" id="14_obstacles"]
 [ext_resource type="PackedScene" path="res://scenes/UI/run_hud.tscn" id="15_run_hud"]
+[ext_resource type="PackedScene" path="res://scenes/manager/run_stats_manager.tscn" id="16_run_stats"]
 
 [node name="Main" type="Node" unique_id=1120819007]
 script = ExtResource("1_6qosj")
@@ -49,6 +50,9 @@ arena_time_manager = NodePath("../ArenaTimeManager")
 [node name="CrateSpawner" parent="." instance=ExtResource("13_crate_spawner")]
 
 [node name="ExperienceManager" parent="." unique_id=905456418 instance=ExtResource("8_8djbq")]
+
+[node name="RunStatsManager" parent="." node_paths=PackedStringArray("experience_manager") instance=ExtResource("16_run_stats")]
+experience_manager = NodePath("../ExperienceManager")
 
 [node name="UpgradeManager" parent="." unique_id=2118741003 node_paths=PackedStringArray("experience_manager") instance=ExtResource("9_3lltg")]
 experience_manager = NodePath("../ExperienceManager")

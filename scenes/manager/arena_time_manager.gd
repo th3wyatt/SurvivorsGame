@@ -88,6 +88,9 @@ func trigger_victory() -> void:
 		end_screen_instance.set_victory("You defeated the Cyclops!", true)
 	else:
 		end_screen_instance.play_jingle()
+	var stats_mgr := get_tree().get_first_node_in_group("run_stats_manager")
+	if stats_mgr != null and stats_mgr.has_method("get_summary") and end_screen_instance.has_method("set_run_stats"):
+		end_screen_instance.set_run_stats(stats_mgr.get_summary(elapsed_time))
 	if end_screen_instance.has_signal("continue_endless_requested"):
 		end_screen_instance.continue_endless_requested.connect(start_endless_mode)
 	if MetaProgression != null:
