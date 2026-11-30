@@ -71,6 +71,7 @@ func on_timer_timeout():
 			anvil_ability.hit_box_component.damage = BASE_DAMAGE
 		anvil_ability.hit_box_component.source_id = "anvil"
 		anvil_ability.hit_box_component.knockback_force = 155.0
+		anvil_ability.emit_impact_shake = (i == 0)
 	
 
 func on_ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictionary):

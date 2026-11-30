@@ -8,6 +8,7 @@ const DIFFICULTY_INTERVAL = 5
 const ENDLESS_HP_SCALING_PER_MINUTE: float = 0.12
 
 @export var end_screen_scene: PackedScene
+@export var victory_delay: float = 0.65
 
 @onready var timer = $Timer
 
@@ -73,6 +74,10 @@ func on_boss_died(boss: Node2D) -> void:
 	if boss != null and "is_final_boss" in boss and !boss.is_final_boss:
 		return
 	victory_triggered = true
+	if victory_delay > 0.0 and is_inside_tree():
+		await get_tree().create_timer(victory_delay, false).timeout
+		if !is_inside_tree():
+			return
 	trigger_victory()
 
 

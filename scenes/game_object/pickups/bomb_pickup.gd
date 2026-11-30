@@ -50,6 +50,8 @@ func collect_pickup() -> int:
 		foreground.add_child(text)
 		text.global_position = global_position + Vector2(0, -10)
 		text.start("FROST NOVA!", false, Color(0.55, 0.92, 1.0, 1.0))
+	if GameEvents != null:
+		GameEvents.emit_screen_shake_requested(0.55)
 
 	queue_free()
 	return affected

@@ -34,22 +34,22 @@ theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2" unique_id=1237566967]
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 24
+theme_override_constants/separation = 12
 
 [node name="Label" type="Label" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer" unique_id=1048430097]
 layout_mode = 2
 theme_type_variation = &"BlueOutlineLabel"
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 24
 text = "Options"
 horizontal_alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer" unique_id=69699706]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="SfxOptionContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" unique_id=613115714]
 layout_mode = 2
@@ -79,19 +79,52 @@ layout_mode = 2
 max_value = 1.0
 step = 0.01
 
-[node name="WindowOptionContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" unique_id=2077349960]
+[node name="WindowOptionContainer" type="HBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" unique_id=2077349960]
 layout_mode = 2
 
 [node name="Label" type="Label" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer/WindowOptionContainer" unique_id=1492311506]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"BlueOutlineLabel"
 text = "Window Mode"
 
 [node name="WindowButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer/WindowOptionContainer" unique_id=1400411636 instance=ExtResource("3_nvgvk")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(100, 0)
+custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 8
+
+[node name="ScreenShakeContainer" type="HBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" unique_id=1812456701]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer/ScreenShakeContainer" unique_id=1812456702]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BlueOutlineLabel"
+text = "Screen Shake"
+
+[node name="ScreenShakeButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer/ScreenShakeContainer" unique_id=1812456703 instance=ExtResource("3_nvgvk")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+text = "On"
+
+[node name="DamageNumbersContainer" type="HBoxContainer" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer" unique_id=1812456704]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer/DamageNumbersContainer" unique_id=1812456705]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BlueOutlineLabel"
+text = "Damage Numbers"
+
+[node name="DamageNumbersButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer/VBoxContainer/DamageNumbersContainer" unique_id=1812456706 instance=ExtResource("3_nvgvk")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+text = "On"
 
 [node name="BackButton" parent="MarginContainer/PanelContainer/MarginContainer2/VBoxContainer" unique_id=737676307 instance=ExtResource("3_nvgvk")]
 unique_name_in_owner = true

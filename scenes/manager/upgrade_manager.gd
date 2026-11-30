@@ -8,6 +8,7 @@ const CHEST_BONUS_CURRENCY: int = 25
 @export var experience_manager: Node
 @export var upgrade_screen_scene: PackedScene
 @export var chest_screen_scene: PackedScene
+@export var level_up_screen_delay: float = 0.25
 
 var current_upgrades = {}
 var upgrade_pool: WeightedTable = WeightedTable.new()
@@ -16,6 +17,7 @@ var unlocked_evolutions: Dictionary = {}
 var rerolls_remaining: int = BASE_REROLLS
 var last_offered_upgrades: Array[AbilityUpgrade] = []
 var active_upgrade_screen: Node = null
+var _opening_upgrade_screen: bool = false
 var pending_level_ups: int = 0
 var pending_chests: int = 0
 
@@ -205,13 +207,22 @@ func reroll_upgrades(previous_upgrades: Array[AbilityUpgrade]) -> Array[AbilityU
 
 
 func on_level_up(current_level: int):
-	if active_upgrade_screen != null and is_instance_valid(active_upgrade_screen):
+	if (active_upgrade_screen != null and is_instance_valid(active_upgrade_screen)) or _opening_upgrade_screen:
 		pending_level_ups += 1
 		return
 	_open_upgrade_screen()
 
 
 func _open_upgrade_screen() -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player != null and player.has_method("spawn_level_up_burst"):
+		player.spawn_level_up_burst()
+		if level_up_screen_delay > 0.0 and is_inside_tree():
+			_opening_upgrade_screen = true
+			await get_tree().create_timer(level_up_screen_delay, false).timeout
+			_opening_upgrade_screen = false
+			if !is_inside_tree() or (active_upgrade_screen != null and is_instance_valid(active_upgrade_screen)):
+				return
 	var upgrade_screen_instance = upgrade_screen_scene.instantiate()
 	active_upgrade_screen = upgrade_screen_instance
 	add_child(upgrade_screen_instance)
@@ -253,7 +264,7 @@ func grant_chest_rewards(reward_count: int = 2, bonus_currency: int = CHEST_BONU
 
 
 func on_treasure_chest_collected() -> void:
-	if active_upgrade_screen != null and is_instance_valid(active_upgrade_screen):
+	if (active_upgrade_screen != null and is_instance_valid(active_upgrade_screen)) or _opening_upgrade_screen:
 		pending_chests += 1
 		return
 	_open_chest_screen()

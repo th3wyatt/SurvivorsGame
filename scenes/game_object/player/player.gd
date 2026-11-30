@@ -221,6 +221,9 @@ func on_collision_area_entered(other_area: Area2D) -> void:
 func on_revived() -> void:
 	revive_invuln_timer = REVIVE_INVULN_DURATION
 	visuals.modulate = Color(1.0, 0.92, 0.45, 0.85)
+	if GameEvents != null:
+		GameEvents.emit_screen_shake_requested(0.6)
+		GameEvents.request_hitstop(0.045)
 	var radius_sq: float = REVIVE_KNOCKBACK_RADIUS * REVIVE_KNOCKBACK_RADIUS
 	for enemy in get_tree().get_nodes_in_group("enemy"):
 		if !(enemy is Node2D) or !is_instance_valid(enemy):
@@ -261,6 +264,51 @@ func _spawn_revive_vfx(foreground: Node) -> void:
 	tween.tween_property(ring, "scale", Vector2.ONE, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_property(ring, "modulate:a", 0.0, 0.45).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(ring.queue_free)
+
+
+func spawn_level_up_burst() -> void:
+	var foreground := get_tree().get_first_node_in_group("foreground_layer")
+	if foreground == null:
+		return
+
+	var ring := Polygon2D.new()
+	ring.name = "LevelUpBurstRing"
+	ring.process_mode = Node.PROCESS_MODE_ALWAYS
+	var points := PackedVector2Array()
+	var segments: int = 24
+	for i in segments:
+		var angle: float = (float(i) / float(segments)) * TAU
+		points.append(Vector2.RIGHT.rotated(angle) * 60.0)
+	ring.polygon = points
+	ring.color = Color(1.0, 0.9, 0.35, 0.6)
+	foreground.add_child(ring)
+	ring.global_position = global_position
+	ring.scale = Vector2(0.15, 0.15)
+	var tween := ring.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(ring, "scale", Vector2.ONE, 0.38).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(ring, "modulate:a", 0.0, 0.42).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(ring.queue_free)
+
+	var particles := CPUParticles2D.new()
+	particles.name = "LevelUpBurstParticles"
+	particles.process_mode = Node.PROCESS_MODE_ALWAYS
+	particles.one_shot = true
+	particles.explosiveness = 0.92
+	particles.amount = 16
+	particles.lifetime = 0.45
+	particles.direction = Vector2.UP
+	particles.spread = 180.0
+	particles.gravity = Vector2(0.0, 35.0)
+	particles.initial_velocity_min = 45.0
+	particles.initial_velocity_max = 95.0
+	particles.scale_amount_min = 1.5
+	particles.scale_amount_max = 3.0
+	particles.color = Color(1.0, 0.92, 0.42, 1.0)
+	foreground.add_child(particles)
+	particles.global_position = global_position
+	particles.finished.connect(particles.queue_free)
+	particles.emitting = true
 
 
 func on_damage_interval_timer_timeout():

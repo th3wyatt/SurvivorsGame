@@ -48,8 +48,9 @@ func apply_hitbox(hitbox_component: HitboxComponent) -> void:
 			hitbox_component.source_id
 		)
 	
+	var show_damage_numbers: bool = RunConfig == null or RunConfig.damage_numbers_enabled
 	var foreground_layer = get_tree().get_first_node_in_group("foreground_layer")
-	if foreground_layer != null:
+	if show_damage_numbers and foreground_layer != null:
 		var floating_text = floating_text_scene.instantiate() as Node2D
 		foreground_layer.add_child(floating_text)
 		floating_text.global_position = global_position + (Vector2.UP * 16)

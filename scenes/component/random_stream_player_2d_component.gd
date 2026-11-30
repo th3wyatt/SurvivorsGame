@@ -5,11 +5,13 @@ extends AudioStreamPlayer2D
 @export var max_pitch = 1.1
 @export var randomize_pitch = true
 
-func play_random():
+func play_random(override_pitch: float = -1.0):
 	if streams == null || streams.size() == 0:
 		return
 	
-	if randomize_pitch:
+	if override_pitch > 0.0:
+		pitch_scale = override_pitch
+	elif randomize_pitch:
 		pitch_scale = randf_range(min_pitch, max_pitch)
 	else:
 		pitch_scale = 1

@@ -94,6 +94,8 @@ func is_frozen() -> bool:
 func _spawn_burn_floating_text(amount: float) -> void:
 	if !is_inside_tree():
 		return
+	if RunConfig != null and !RunConfig.damage_numbers_enabled:
+		return
 	var foreground_layer := get_tree().get_first_node_in_group("foreground_layer")
 	if foreground_layer == null:
 		return

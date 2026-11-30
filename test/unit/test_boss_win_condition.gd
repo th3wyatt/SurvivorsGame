@@ -9,6 +9,8 @@ const CYCLOPS_BOSS_SCENE: PackedScene = preload("res://scenes/game_object/cyclop
 
 func after_each() -> void:
 	get_tree().paused = false
+	if GameEvents != null and GameEvents.has_method("reset_hitstop"):
+		GameEvents.reset_hitstop()
 
 
 func _create_boss_fixture() -> Dictionary:
@@ -66,6 +68,7 @@ func test_timer_timeout_spawns_cyclops_without_immediate_victory() -> void:
 func test_boss_health_bar_tracks_damage_and_defeat_triggers_victory() -> void:
 	var fixture: Dictionary = _create_boss_fixture()
 	var arena_time: Node = fixture["arena_time"]
+	arena_time.victory_delay = 0.05
 	var boss_bar: Node = fixture["boss_bar"]
 
 	arena_time.on_timer_timeout()
@@ -82,6 +85,9 @@ func test_boss_health_bar_tracks_damage_and_defeat_triggers_victory() -> void:
 	assert_true(arena_time.victory_triggered)
 	assert_false(boss_bar.container.visible)
 	assert_almost_eq(boss_bar.health_progress_bar.value, 0.0, 0.001)
+	assert_null(arena_time.get_node_or_null("EndScreen"), "EndScreen should wait for victory_delay so boss death juice plays")
+
+	await get_tree().create_timer(0.12, true, false, true).timeout
 
 	var end_screen: Node = arena_time.get_node_or_null("EndScreen")
 	assert_not_null(end_screen)

@@ -45,6 +45,7 @@ func _ready() -> void:
 	anim_player.play("Entrance")
 	if GameEvents != null:
 		GameEvents.emit_boss_spawned(BOSS_NAME, health_component)
+		GameEvents.emit_screen_shake_requested(0.4)
 
 
 func _physics_process(delta: float) -> void:
@@ -120,6 +121,8 @@ func on_jump_timer_timeout() -> void:
 func on_land() -> void:
 	is_landing_state = true
 	anim_player.play("Landing")
+	if GameEvents != null:
+		GameEvents.emit_screen_shake_requested(0.45)
 
 
 func on_animation_finished(anim_name: StringName) -> void:
@@ -162,6 +165,7 @@ func enter_enrage_phase() -> void:
 	jump_timer.wait_time = ENRAGE_JUMP_WAIT_TIME
 	if GameEvents != null:
 		GameEvents.emit_wave_announcement("THE CYCLOPS ENRAGES!")
+		GameEvents.emit_screen_shake_requested(0.55)
 	fire_shockwave_volley()
 	_summon_enrage_minions()
 
@@ -190,4 +194,6 @@ func on_hit() -> void:
 
 func on_died() -> void:
 	if GameEvents != null:
+		GameEvents.emit_screen_shake_requested(0.6)
+		GameEvents.request_hitstop(0.05)
 		GameEvents.emit_boss_died(self)
