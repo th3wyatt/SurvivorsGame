@@ -39,29 +39,45 @@ func _ready():
 
 
 func get_spawn_position(radius: float = SPAWN_RADIUS) -> Vector2:
-	var player = get_tree().get_first_node_in_group("player")
+	var player = get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
 		return Vector2.ZERO
-	
-	var spawn_position = Vector2.ZERO
+
+	var arena_obstacles := get_tree().get_first_node_in_group("arena_obstacles") as ArenaObstacles
+	if arena_obstacles != null and arena_obstacles.has_playable_bounds():
+		return _get_validated_arena_spawn(player.global_position, radius, arena_obstacles)
+
+	var spawn_position = player.global_position
 	var random_direction = Vector2.RIGHT.rotated(randf_range(0, TAU))
-	for i in 4:
-		
-		spawn_position = player.global_position + (random_direction * radius)
+	for i in 8:
+		var candidate: Vector2 = player.global_position + (random_direction * radius)
 		var additional_check_offset = random_direction * 30
 		var query_parameters = PhysicsRayQueryParameters2D.create(
-			player.global_position, 
-			spawn_position + additional_check_offset,
+			player.global_position,
+			candidate + additional_check_offset,
 			1
 		)
 		var result = get_tree().root.world_2d.direct_space_state.intersect_ray(query_parameters)
-		
 		if result.is_empty():
-			break
-		else:
-			random_direction = random_direction.rotated(deg_to_rad(90))
-	
+			return candidate
+		var hit_pos: Vector2 = result["position"]
+		spawn_position = hit_pos - (random_direction * 20.0)
+		random_direction = random_direction.rotated(TAU / 8.0)
+
 	return spawn_position
+
+
+func _get_validated_arena_spawn(origin: Vector2, radius: float, arena_obstacles: ArenaObstacles) -> Vector2:
+	var base_angle: float = randf_range(0.0, TAU)
+	var radius_scales: Array[float] = [1.0, 0.8, 0.6, 0.4]
+	for scale in radius_scales:
+		var r: float = radius * scale
+		for i in 16:
+			var angle: float = base_angle + (float(i) * (TAU / 16.0))
+			var candidate: Vector2 = origin + (Vector2.RIGHT.rotated(angle) * r)
+			if arena_obstacles.is_point_valid_spawn(candidate):
+				return candidate
+	return arena_obstacles.clamp_to_valid_spawn(origin)
 
 
 func spawn_mini_boss() -> Node2D:
@@ -75,6 +91,7 @@ func spawn_mini_boss() -> Node2D:
 	var mini_boss = mini_boss_enemy_scene.instantiate() as Node2D
 	entities_layer.add_child(mini_boss)
 	mini_boss.global_position = get_spawn_position(BOSS_SPAWN_RADIUS)
+	_apply_run_scaling(mini_boss)
 	mini_boss_spawned = true
 	if GameEvents != null:
 		GameEvents.emit_wave_announcement("MINI-BOSS: NECROMANCER LORD!")
@@ -92,6 +109,7 @@ func spawn_boss() -> Node2D:
 	var boss = boss_enemy_scene.instantiate() as Node2D
 	entities_layer.add_child(boss)
 	boss.global_position = get_spawn_position(BOSS_SPAWN_RADIUS)
+	_apply_run_scaling(boss)
 	boss_spawned = true
 	if GameEvents != null:
 		GameEvents.emit_wave_announcement("THE CYCLOPS AWAKENS!")
@@ -99,6 +117,9 @@ func spawn_boss() -> Node2D:
 
 
 func _clamp_spawn_to_arena(origin: Vector2, desired_position: Vector2) -> Vector2:
+	var arena_obstacles := get_tree().get_first_node_in_group("arena_obstacles") as ArenaObstacles
+	if arena_obstacles != null and arena_obstacles.has_playable_bounds():
+		return arena_obstacles.clamp_to_valid_spawn(desired_position)
 	var query_parameters := PhysicsRayQueryParameters2D.create(origin, desired_position, 1)
 	var result: Dictionary = get_tree().root.world_2d.direct_space_state.intersect_ray(query_parameters)
 	if !result.is_empty():
@@ -137,6 +158,7 @@ func execute_wave_event(event: WaveEvent) -> Array[Node2D]:
 				var enemy := event.enemy_scene.instantiate() as Node2D
 				entities_layer.add_child(enemy)
 				enemy.global_position = _clamp_spawn_to_arena(player.global_position, offset_pos)
+				_apply_run_scaling(enemy)
 				spawned.append(enemy)
 		&"encirclement_ring":
 			var start_angle: float = randf_range(0.0, TAU)
@@ -146,16 +168,45 @@ func execute_wave_event(event: WaveEvent) -> Array[Node2D]:
 				var enemy := event.enemy_scene.instantiate() as Node2D
 				entities_layer.add_child(enemy)
 				enemy.global_position = _clamp_spawn_to_arena(player.global_position, desired)
+				_apply_run_scaling(enemy)
 				spawned.append(enemy)
 		&"elite_pack":
 			for i in event.count:
 				var enemy := event.enemy_scene.instantiate() as Node2D
 				entities_layer.add_child(enemy)
 				enemy.global_position = get_spawn_position(BOSS_SPAWN_RADIUS + 40.0)
+				_apply_run_scaling(enemy)
 				_promote_to_elite(enemy)
 				spawned.append(enemy)
 
 	return spawned
+
+
+func get_enemy_hp_multiplier() -> float:
+	var mult: float = RunConfig.get_enemy_hp_multiplier() if RunConfig != null else 1.0
+	if arena_time_manager != null and arena_time_manager.has_method("get_endless_hp_multiplier"):
+		mult *= float(arena_time_manager.get_endless_hp_multiplier())
+	return mult
+
+
+func get_enemy_speed_multiplier() -> float:
+	return RunConfig.get_enemy_speed_multiplier() if RunConfig != null else 1.0
+
+
+func _apply_run_scaling(enemy: Node2D) -> void:
+	if enemy == null:
+		return
+	var hp_mult: float = get_enemy_hp_multiplier()
+	if !is_equal_approx(hp_mult, 1.0):
+		var health := enemy.get_node_or_null("HealthComponent") as HealthComponent
+		if health != null:
+			health.max_health *= hp_mult
+			health.current_health = health.max_health
+	var speed_mult: float = get_enemy_speed_multiplier()
+	if !is_equal_approx(speed_mult, 1.0):
+		var vel := enemy.get_node_or_null("VelocityComponent")
+		if vel != null and "max_speed" in vel:
+			vel.max_speed = int(round(float(vel.max_speed) * speed_mult))
 
 
 func _promote_to_elite(enemy: Node2D) -> void:
@@ -188,6 +239,7 @@ func on_timer_timeout():
 		var entities_layer = get_tree().get_first_node_in_group("entities_layer")
 		entities_layer.add_child(enemy)
 		enemy.global_position = get_spawn_position()
+		_apply_run_scaling(enemy)
 
 
 func on_arena_difficulty_increased(arena_difficulty: int):
@@ -216,3 +268,23 @@ func on_arena_difficulty_increased(arena_difficulty: int):
 	for event in wave_events:
 		if event != null and event.trigger_difficulty == arena_difficulty:
 			execute_wave_event(event)
+
+	if arena_time_manager != null and "is_endless" in arena_time_manager and arena_time_manager.is_endless and (arena_difficulty % 12) == 0:
+		_spawn_endless_elite_surge()
+
+
+func _spawn_endless_elite_surge() -> void:
+	var entities_layer = get_tree().get_first_node_in_group("entities_layer")
+	if entities_layer == null:
+		return
+	if GameEvents != null:
+		GameEvents.emit_wave_announcement("ENDLESS ELITE SURGE!")
+	for i in 3:
+		var enemy_scene = enemy_table.pick_item()
+		if enemy_scene == null:
+			continue
+		var enemy := enemy_scene.instantiate() as Node2D
+		entities_layer.add_child(enemy)
+		enemy.global_position = get_spawn_position(BOSS_SPAWN_RADIUS + 40.0)
+		_apply_run_scaling(enemy)
+		_promote_to_elite(enemy)

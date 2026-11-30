@@ -2,8 +2,10 @@ extends Node
 
 signal arena_difficulty_increased(arena_difficulty: int)
 signal boss_phase_started
+signal endless_started
 
 const DIFFICULTY_INTERVAL = 5
+const ENDLESS_HP_SCALING_PER_MINUTE: float = 0.12
 
 @export var end_screen_scene: PackedScene
 
@@ -13,6 +15,8 @@ var arena_difficulty: int = 0
 var elapsed_time: float = 0.0
 var boss_phase_active: bool = false
 var victory_triggered: bool = false
+var is_endless: bool = false
+var endless_start_time: float = 0.0
 
 
 func _ready():
@@ -24,13 +28,36 @@ func _ready():
 func _process(delta):
 	elapsed_time += delta
 	var next_difficulty_time: float = float(arena_difficulty + 1) * float(DIFFICULTY_INTERVAL)
-	if elapsed_time >= next_difficulty_time:
+	while elapsed_time >= next_difficulty_time:
 		arena_difficulty += 1
 		arena_difficulty_increased.emit(arena_difficulty)
+		next_difficulty_time = float(arena_difficulty + 1) * float(DIFFICULTY_INTERVAL)
 
 
 func get_time_elapsed() -> float:
 	return elapsed_time
+
+
+func get_endless_extra_minutes() -> float:
+	if !is_endless:
+		return 0.0
+	return max((elapsed_time - endless_start_time) / 60.0, 0.0)
+
+
+func get_endless_hp_multiplier() -> float:
+	if !is_endless:
+		return 1.0
+	return 1.0 + (ENDLESS_HP_SCALING_PER_MINUTE * get_endless_extra_minutes())
+
+
+func start_endless_mode() -> void:
+	if is_endless:
+		return
+	is_endless = true
+	endless_start_time = elapsed_time
+	endless_started.emit()
+	if GameEvents != null:
+		GameEvents.emit_wave_announcement("ENDLESS MODE! SURVIVE!")
 
 
 func on_timer_timeout():
@@ -50,13 +77,18 @@ func on_boss_died(boss: Node2D) -> void:
 
 
 func trigger_victory() -> void:
+	if MetaProgression != null:
+		var arena_id: String = RunConfig.selected_arena_id if RunConfig != null else "meadow"
+		MetaProgression.record_best_time(arena_id, elapsed_time)
 	if end_screen_scene == null:
 		return
 	var end_screen_instance = end_screen_scene.instantiate()
 	add_child(end_screen_instance)
 	if end_screen_instance.has_method("set_victory"):
-		end_screen_instance.set_victory("You defeated the Cyclops!")
+		end_screen_instance.set_victory("You defeated the Cyclops!", true)
 	else:
 		end_screen_instance.play_jingle()
+	if end_screen_instance.has_signal("continue_endless_requested"):
+		end_screen_instance.continue_endless_requested.connect(start_endless_mode)
 	if MetaProgression != null:
 		MetaProgression.save()

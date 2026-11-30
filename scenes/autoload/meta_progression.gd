@@ -7,6 +7,7 @@ const SAVE_FILE_PATH = "user://game.save"
 const SAVE_VERSION: int = 2
 
 var save_data: Dictionary = create_default_save_data()
+var _currency_fraction: float = 0.0
 
 
 func _ready():
@@ -157,6 +158,30 @@ func unlock_character(character_id: String, cost: int = 0) -> bool:
 	return true
 
 
+func record_best_time(arena_id: String, seconds: float) -> void:
+	if arena_id == "" or seconds <= 0.0:
+		return
+	var best_times: Dictionary = save_data.get("best_times", {})
+	var current_best: float = float(best_times.get(arena_id, 0.0))
+	if seconds > current_best:
+		best_times[arena_id] = seconds
+		save_data["best_times"] = best_times
+		save()
+
+
+func get_best_time(arena_id: String) -> float:
+	var best_times: Dictionary = save_data.get("best_times", {})
+	return float(best_times.get(arena_id, 0.0))
+
+
 func on_experience_collected(number):
-	save_data["meta_upgrade_currency"] = get_currency() + int(round(float(number)))
+	var mult: float = RunConfig.get_currency_multiplier() if RunConfig != null else 1.0
+	var scaled: float = float(number) * mult
+	if is_equal_approx(mult, 1.0):
+		save_data["meta_upgrade_currency"] = get_currency() + int(round(scaled))
+	else:
+		_currency_fraction += scaled
+		var whole: int = int(floor(_currency_fraction + 0.0001))
+		_currency_fraction -= float(whole)
+		save_data["meta_upgrade_currency"] = get_currency() + whole
 	currency_changed.emit(save_data["meta_upgrade_currency"])

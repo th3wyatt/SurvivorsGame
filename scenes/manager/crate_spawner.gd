@@ -28,6 +28,17 @@ func get_spawn_position() -> Vector2:
 	if player == null:
 		return Vector2.ZERO
 
+	var arena_obstacles := get_tree().get_first_node_in_group("arena_obstacles") as ArenaObstacles
+	if arena_obstacles != null and arena_obstacles.has_playable_bounds():
+		var base_angle: float = randf_range(0.0, TAU)
+		for i in 16:
+			var direction: Vector2 = Vector2.RIGHT.rotated(base_angle + (float(i) * (TAU / 16.0)))
+			var radius: float = randf_range(MIN_RADIUS, MAX_RADIUS)
+			var candidate: Vector2 = player.global_position + (direction * radius)
+			if arena_obstacles.is_point_valid_spawn(candidate):
+				return candidate
+		return arena_obstacles.clamp_to_valid_spawn(player.global_position)
+
 	var fallback_position: Vector2 = player.global_position + (Vector2.RIGHT * MIN_RADIUS)
 	var base_angle: float = randf_range(0.0, TAU)
 	for i in 8:

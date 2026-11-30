@@ -32,13 +32,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_bottom = 10
 
 [node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 6
 
 [node name="TopBar" type="HBoxContainer" parent="MarginContainer/RootVBox"]
 layout_mode = 2
@@ -55,9 +55,9 @@ text = "Back"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"BlueOutlineLabel"
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 modulate = Color(1, 0.88, 0.35, 1)
-text = "SELECT HERO"
+text = "RUN SETUP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -95,6 +95,39 @@ layout_mode = 2
 size_flags_vertical = 3
 alignment = 1
 theme_override_constants/separation = 12
+
+[node name="ModifiersBar" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="ArenaLabel" type="Label" parent="MarginContainer/RootVBox/ModifiersBar"]
+layout_mode = 2
+theme_type_variation = &"BlueOutlineLabel"
+theme_override_font_sizes/font_size = 12
+text = "Arena:"
+
+[node name="ArenaButtonsContainer" type="HBoxContainer" parent="MarginContainer/RootVBox/ModifiersBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BestTimeLabel" type="Label" parent="MarginContainer/RootVBox/ModifiersBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BlueOutlineLabel"
+theme_override_font_sizes/font_size = 11
+modulate = Color(0.85, 0.9, 1, 1)
+text = "Best --:--"
+
+[node name="Spacer" type="Control" parent="MarginContainer/RootVBox/ModifiersBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DifficultyButton" type="Button" parent="MarginContainer/RootVBox/ModifiersBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Difficulty: Normal"
 
 [node name="BottomBar" type="HBoxContainer" parent="MarginContainer/RootVBox"]
 layout_mode = 2
