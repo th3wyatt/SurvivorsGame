@@ -1,5 +1,44 @@
 # Godot 4+ specific ignores
+# Note: keep *.uid and *.import sidecar files tracked in Git.
 .godot/
-#build files
+
+# Godot Mono / C# (if ever enabled)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Build & export outputs
 export/
+builds/
 export_presets.cfg
+*.pck
+*.exe
+*.x86_64
+*.dmg
+*.app
+*.apk
+*.aab
+
+# GUT local editor state & temporary files
+.gut_editor_config.json
+.gut_editor_shortcuts.cfg
+gut_temp_file*
+
+# Local Godot headless fallback folders
+/export_templates/
+/feature_profiles/
+/script_templates/
+/text_editor_themes/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+*.log
+*.tmp
