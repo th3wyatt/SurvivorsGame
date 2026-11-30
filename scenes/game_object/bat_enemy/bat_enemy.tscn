@@ -69,6 +69,7 @@ radius = 4.0
 [node name="BatEnemy" type="CharacterBody2D" unique_id=1767829188 groups=["enemy"]]
 collision_layer = 8
 collision_mask = 9
+motion_mode = 1
 script = ExtResource("1_1ospq")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1254008281]
@@ -94,6 +95,11 @@ hit_flash_material = SubResource("ShaderMaterial_8rl44")
 [node name="DeathComponent" parent="." unique_id=1431671120 node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("7_uceho")]
 health_component = NodePath("../HealthComponent")
 sprite = NodePath("../Visuals/Sprite2D")
+
+[node name="TelegraphLine" type="Line2D" parent="."]
+visible = false
+width = 1.5
+default_color = Color(1, 0.55, 0.25, 0.72)
 
 [node name="Visuals" type="Node2D" parent="." unique_id=875535090]
 
