@@ -12,6 +12,7 @@ const SWARM_SPACING = 18.0
 @export var charger_enemy_scene: PackedScene
 @export var tank_enemy_scene: PackedScene
 @export var splitter_enemy_scene: PackedScene
+@export var mini_boss_enemy_scene: PackedScene
 @export var boss_enemy_scene: PackedScene
 @export var wave_events: Array[WaveEvent] = []
 @export var arena_time_manager:Node
@@ -21,6 +22,7 @@ const SWARM_SPACING = 18.0
 var base_spawn_time = 0
 var enemy_table = WeightedTable.new()
 var number_to_spawn = 1
+var mini_boss_spawned: bool = false
 var boss_spawned: bool = false
 var triggered_wave_ids: Dictionary = {}
 
@@ -60,6 +62,23 @@ func get_spawn_position(radius: float = SPAWN_RADIUS) -> Vector2:
 			random_direction = random_direction.rotated(deg_to_rad(90))
 	
 	return spawn_position
+
+
+func spawn_mini_boss() -> Node2D:
+	if mini_boss_spawned or mini_boss_enemy_scene == null:
+		return null
+	var player = get_tree().get_first_node_in_group("player") as Node2D
+	var entities_layer = get_tree().get_first_node_in_group("entities_layer")
+	if player == null or entities_layer == null:
+		return null
+
+	var mini_boss = mini_boss_enemy_scene.instantiate() as Node2D
+	entities_layer.add_child(mini_boss)
+	mini_boss.global_position = get_spawn_position(BOSS_SPAWN_RADIUS)
+	mini_boss_spawned = true
+	if GameEvents != null:
+		GameEvents.emit_wave_announcement("MINI-BOSS: NECROMANCER LORD!")
+	return mini_boss
 
 
 func spawn_boss() -> Node2D:
@@ -184,6 +203,8 @@ func on_arena_difficulty_increased(arena_difficulty: int):
 		enemy_table.add_item(bat_enemy_scene, 8)
 	elif arena_difficulty == 24 and charger_enemy_scene != null:
 		enemy_table.add_item(charger_enemy_scene, 8)
+	elif arena_difficulty == 30 and mini_boss_enemy_scene != null:
+		spawn_mini_boss()
 	elif arena_difficulty == 36 and tank_enemy_scene != null:
 		enemy_table.add_item(tank_enemy_scene, 6)
 	elif arena_difficulty == 48 and splitter_enemy_scene != null:

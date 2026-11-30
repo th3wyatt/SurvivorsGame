@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/game_object/charger_enemy/charger_enemy.tscn" id="7_charger"]
 [ext_resource type="PackedScene" path="res://scenes/game_object/tank_enemy/tank_enemy.tscn" id="8_tank"]
 [ext_resource type="PackedScene" path="res://scenes/game_object/splitter_enemy/splitter_enemy.tscn" id="9_splitter"]
+[ext_resource type="PackedScene" path="res://scenes/game_object/necromancer_mini_boss/necromancer_mini_boss.tscn" id="15_mini_boss"]
 [ext_resource type="Script" path="res://resources/waves/wave_event.gd" id="10_wave_script"]
 [ext_resource type="Resource" path="res://resources/waves/bat_swarm.tres" id="11_w1"]
 [ext_resource type="Resource" path="res://resources/waves/charger_stampede.tres" id="12_w2"]
@@ -24,6 +25,7 @@ ranged_enemy_scene = ExtResource("6_ranged")
 charger_enemy_scene = ExtResource("7_charger")
 tank_enemy_scene = ExtResource("8_tank")
 splitter_enemy_scene = ExtResource("9_splitter")
+mini_boss_enemy_scene = ExtResource("15_mini_boss")
 boss_enemy_scene = ExtResource("5_boss")
 wave_events = Array[ExtResource("10_wave_script")]([ExtResource("11_w1"), ExtResource("12_w2"), ExtResource("13_w3"), ExtResource("14_w4")])
 

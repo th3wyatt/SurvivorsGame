@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_wave")
 id = "charger_stampede"
-trigger_difficulty = 30
+trigger_difficulty = 26
 event_type = &"elite_pack"
 enemy_scene = ExtResource("2_charger")
 count = 3

@@ -40,8 +40,10 @@ func on_timer_timeout():
 	boss_phase_started.emit()
 
 
-func on_boss_died(_boss: Node2D) -> void:
+func on_boss_died(boss: Node2D) -> void:
 	if victory_triggered:
+		return
+	if boss != null and "is_final_boss" in boss and !boss.is_final_boss:
 		return
 	victory_triggered = true
 	trigger_victory()

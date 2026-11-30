@@ -71,7 +71,7 @@ func test_elite_pack_applies_elite_buffs_and_group() -> void:
 	var manager: Node = fixture["manager"]
 	var wave_ui: Node = fixture["wave_ui"]
 
-	manager.on_arena_difficulty_increased(30)
+	manager.on_arena_difficulty_increased(26)
 	assert_eq(wave_ui.label.text, "Elite Charger Pack!")
 
 	var elites: Array[Node] = get_tree().get_nodes_in_group("elite")
