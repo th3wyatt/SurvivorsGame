@@ -5,6 +5,7 @@ signal ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictiona
 signal player_damaged
 signal boss_spawned(boss_name: String, health_component: HealthComponent)
 signal boss_died(boss: Node2D)
+signal wave_announcement(text: String)
 
 
 func emit_experience_vial_collected(number:float):
@@ -25,3 +26,7 @@ func emit_boss_spawned(boss_name: String, health_component: HealthComponent) -> 
 
 func emit_boss_died(boss: Node2D) -> void:
 	boss_died.emit(boss)
+
+
+func emit_wave_announcement(text: String) -> void:
+	wave_announcement.emit(text)
