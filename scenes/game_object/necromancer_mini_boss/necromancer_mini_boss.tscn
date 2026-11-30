@@ -18,6 +18,7 @@
 [ext_resource type="AudioStream" uid="uid://d3ycujqxqxjin" path="res://assets/audio/footstep_carpet_003.ogg" id="16_s3"]
 [ext_resource type="AudioStream" uid="uid://dairhf8gy5oe7" path="res://assets/audio/footstep_carpet_004.ogg" id="17_s4"]
 [ext_resource type="PackedScene" path="res://scenes/component/status_effect_component.tscn" id="18_status"]
+[ext_resource type="PackedScene" path="res://scenes/game_object/pickups/treasure_chest.tscn" id="19_chest"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -76,6 +77,7 @@ script = ExtResource("1_script")
 is_final_boss = false
 projectile_scene = ExtResource("2_proj")
 summon_enemy_scene = ExtResource("3_minion")
+treasure_chest_scene = ExtResource("19_chest")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_necro")

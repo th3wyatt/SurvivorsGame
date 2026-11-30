@@ -36,6 +36,14 @@ func get_currency() -> int:
 	return int(round(float(save_data.get("meta_upgrade_currency", 0))))
 
 
+func add_currency(amount: int) -> void:
+	if amount <= 0:
+		return
+	save_data["meta_upgrade_currency"] = get_currency() + amount
+	currency_changed.emit(save_data["meta_upgrade_currency"])
+	save()
+
+
 func add_meta_upgrade(upgrade: MetaUpgrade):
 	if !save_data["meta_upgrades"].has(upgrade.id):
 		save_data["meta_upgrades"][upgrade.id] = {

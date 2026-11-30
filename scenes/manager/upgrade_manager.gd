@@ -3,9 +3,11 @@ extends Node
 const EVOLUTION_WEIGHT: int = 50
 const BASE_REROLLS: int = 2
 const SKIP_HEAL_AMOUNT: float = 1.0
+const CHEST_BONUS_CURRENCY: int = 25
 
 @export var experience_manager: Node
 @export var upgrade_screen_scene: PackedScene
+@export var chest_screen_scene: PackedScene
 
 var current_upgrades = {}
 var upgrade_pool: WeightedTable = WeightedTable.new()
@@ -15,6 +17,7 @@ var rerolls_remaining: int = BASE_REROLLS
 var last_offered_upgrades: Array[AbilityUpgrade] = []
 var active_upgrade_screen: Node = null
 var pending_level_ups: int = 0
+var pending_chests: int = 0
 
 var upgrade_axe = preload("res://resources/upgrades/axe.tres")
 var upgrade_axe_damage = preload("res://resources/upgrades/axe_damage.tres")
@@ -73,6 +76,8 @@ func _ready():
 	
 	if experience_manager != null:
 		experience_manager.level_up.connect(on_level_up)
+	if GameEvents != null:
+		GameEvents.treasure_chest_collected.connect(on_treasure_chest_collected)
 
 
 func _add_to_pool_unique(upgrade: AbilityUpgrade, weight: int) -> void:
@@ -193,9 +198,49 @@ func _open_upgrade_screen() -> void:
 
 func on_upgrade_screen_closed() -> void:
 	active_upgrade_screen = null
-	if pending_level_ups > 0:
+	if pending_chests > 0:
+		pending_chests -= 1
+		call_deferred("_open_chest_screen")
+	elif pending_level_ups > 0:
 		pending_level_ups -= 1
 		call_deferred("_open_upgrade_screen")
+
+
+func grant_chest_rewards(reward_count: int = 2, bonus_currency: int = CHEST_BONUS_CURRENCY) -> Array[AbilityUpgrade]:
+	var awarded: Array[AbilityUpgrade] = []
+	var exclusions: Array = []
+	for i in reward_count:
+		var chosen: AbilityUpgrade = upgrade_pool.pick_item(exclusions) as AbilityUpgrade
+		if chosen == null:
+			chosen = upgrade_pool.pick_item() as AbilityUpgrade
+		if chosen == null:
+			break
+		apply_upgrade(chosen)
+		awarded.append(chosen)
+		if !(chosen in exclusions):
+			exclusions.append(chosen)
+	if bonus_currency > 0 and MetaProgression != null:
+		MetaProgression.add_currency(bonus_currency)
+	return awarded
+
+
+func on_treasure_chest_collected() -> void:
+	if active_upgrade_screen != null and is_instance_valid(active_upgrade_screen):
+		pending_chests += 1
+		return
+	_open_chest_screen()
+
+
+func _open_chest_screen() -> void:
+	var reward_count: int = randi_range(1, 3)
+	var awarded: Array[AbilityUpgrade] = grant_chest_rewards(reward_count, CHEST_BONUS_CURRENCY)
+	if chest_screen_scene == null:
+		return
+	var chest_screen_instance := chest_screen_scene.instantiate()
+	active_upgrade_screen = chest_screen_instance
+	add_child(chest_screen_instance)
+	chest_screen_instance.set_rewards(awarded, CHEST_BONUS_CURRENCY)
+	chest_screen_instance.tree_exited.connect(on_upgrade_screen_closed)
 
 
 func on_upgrade_selected(upgrade: AbilityUpgrade):

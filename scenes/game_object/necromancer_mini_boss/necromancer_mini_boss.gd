@@ -17,6 +17,7 @@ const SUMMON_RADIUS: float = 28.0
 @export var is_final_boss: bool = false
 @export var projectile_scene: PackedScene
 @export var summon_enemy_scene: PackedScene
+@export var treasure_chest_scene: PackedScene
 
 @onready var visuals: Node2D = $Visuals
 @onready var sprite: Sprite2D = $Visuals/Sprite2D
@@ -122,6 +123,18 @@ func on_hit() -> void:
 
 
 func on_died() -> void:
+	_drop_treasure_chest()
 	if GameEvents != null:
 		GameEvents.emit_boss_died(self)
 		GameEvents.emit_wave_announcement("MINI-BOSS DEFEATED!")
+
+
+func _drop_treasure_chest() -> void:
+	if treasure_chest_scene == null:
+		return
+	var entities_layer := get_tree().get_first_node_in_group("entities_layer")
+	if entities_layer == null:
+		return
+	var chest := treasure_chest_scene.instantiate() as Node2D
+	entities_layer.add_child(chest)
+	chest.global_position = global_position

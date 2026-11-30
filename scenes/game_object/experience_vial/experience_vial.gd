@@ -3,9 +3,12 @@ extends Node2D
 @onready var collision_shape_2d = $Area2D/CollisionShape2D
 @onready var sprite = $Sprite2D
 
+var is_collecting: bool = false
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
+	add_to_group("experience_vial")
 	$Area2D.area_entered.connect(on_area_entered)
 	
 func tween_collect(percent: float, start_position: Vector2):
@@ -29,7 +32,10 @@ func disable_collision():
 	collision_shape_2d.disabled = true
 
 
-func on_area_entered(other_area:Area2D):
+func start_collect() -> void:
+	if is_collecting:
+		return
+	is_collecting = true
 	Callable(disable_collision).call_deferred()
 	var tween = create_tween()
 	tween.set_parallel()
@@ -43,6 +49,10 @@ func on_area_entered(other_area:Area2D):
 	tween.chain()
 	tween.tween_callback(collect)
 	$RandomStreamPlayer2dComponent.play_random()
+
+
+func on_area_entered(_other_area: Area2D):
+	start_collect()
 
 
 

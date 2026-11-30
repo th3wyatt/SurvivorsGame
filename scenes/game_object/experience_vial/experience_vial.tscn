@@ -12,7 +12,7 @@
 [sub_resource type="CircleShape2D" id="CircleShape2D_7brs5"]
 radius = 16.0
 
-[node name="ExperienceVial" type="Node2D" unique_id=1339110082]
+[node name="ExperienceVial" type="Node2D" unique_id=1339110082 groups=["experience_vial"]]
 script = ExtResource("1_tkplv")
 
 [node name="RandomStreamPlayer2dComponent" parent="." unique_id=152091809 instance=ExtResource("2_ball7")]
