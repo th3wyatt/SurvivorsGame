@@ -123,8 +123,6 @@ func refresh_build_bar(current_upgrades: Dictionary) -> void:
 			continue
 		if EVOLUTION_REPLACES.has(upgrade_id):
 			evolved_weapons[upgrade_id] = true
-			if !(upgrade_id in weapon_order):
-				weapon_order.append(upgrade_id)
 		elif WEAPON_UPGRADE_PARENT.has(upgrade_id):
 			var parent_id: String = WEAPON_UPGRADE_PARENT[upgrade_id]
 			if !weapon_levels.has(parent_id):
@@ -136,16 +134,22 @@ func refresh_build_bar(current_upgrades: Dictionary) -> void:
 				weapon_levels[upgrade_id] = qty
 				weapon_order.append(upgrade_id)
 
-	# Hide base weapons that have been replaced by their evolution
-	var replaced_bases: Dictionary = {}
+	# Carry over each base weapon's level to its evolution and keep slot order stable
 	for evo_id in evolved_weapons.keys():
-		replaced_bases[EVOLUTION_REPLACES[evo_id]] = true
+		var base_id: String = EVOLUTION_REPLACES[evo_id]
+		var carried_level: int = int(weapon_levels.get(base_id, 1))
+		var explicit_level: int = int(current_upgrades[evo_id].get("weapon_level", 0))
+		weapon_levels[evo_id] = maxi(carried_level, explicit_level)
+		var base_idx: int = weapon_order.find(base_id)
+		if base_idx >= 0:
+			weapon_order[base_idx] = evo_id
+		elif !(evo_id in weapon_order):
+			weapon_order.append(evo_id)
 
 	for weapon_id in weapon_order:
-		if replaced_bases.has(weapon_id):
-			continue
 		var is_evolved: bool = evolved_weapons.has(weapon_id)
-		var rank_text: String = "★" if is_evolved else "%d" % int(weapon_levels.get(weapon_id, 1))
+		var level_val: int = int(weapon_levels.get(weapon_id, 1))
+		var rank_text: String = "★%d" % level_val if is_evolved else "%d" % level_val
 		var custom_icon: Texture2D = null
 		if current_upgrades.has(weapon_id):
 			var res := current_upgrades[weapon_id].get("resource") as AbilityUpgrade
@@ -168,7 +172,8 @@ func refresh_build_bar(current_upgrades: Dictionary) -> void:
 
 func _create_slot(item_id: String, badge_text: String, is_evolved: bool, custom_icon: Texture2D = null) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(20, 22)
+	panel.name = "Slot_%s" % item_id
+	panel.custom_minimum_size = Vector2(22, 22)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var style := StyleBoxFlat.new()

@@ -84,7 +84,7 @@ libraries/ = SubResource("AnimationLibrary_necro")
 autoplay = &"walk"
 
 [node name="HealthComponent" parent="." instance=ExtResource("4_health")]
-max_health = 220.0
+max_health = 420.0
 
 [node name="VialDropComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("5_vial")]
 drop_percent = 5.0

@@ -4,6 +4,36 @@ const EVOLUTION_WEIGHT: int = 50
 const BASE_REROLLS: int = 2
 const SKIP_HEAL_AMOUNT: float = 1.0
 const CHEST_BONUS_CURRENCY: int = 25
+const MAX_WEAPONS: int = 3
+const BASE_WEAPON_IDS: Array[String] = [
+	"sword",
+	"axe",
+	"anvil",
+	"fireball",
+	"frost_aura",
+	"lightning",
+	"orbital_shield",
+]
+const WEAPON_UPGRADE_PARENT: Dictionary = {
+	"sword_rate": "sword",
+	"sword_damage": "sword",
+	"axe_damage": "axe",
+	"anvil_count": "anvil",
+	"fireball_damage": "fireball",
+	"fireball_count": "fireball",
+	"fireball_size": "fireball",
+	"frost_aura_damage": "frost_aura",
+	"frost_aura_radius": "frost_aura",
+	"lightning_damage": "lightning",
+	"lightning_chains": "lightning",
+	"orbital_shield_count": "orbital_shield",
+	"orbital_shield_speed": "orbital_shield",
+}
+const EVOLUTION_BASE_WEAPON: Dictionary = {
+	"phantom_blade": "sword",
+	"inferno_meteor": "fireball",
+	"tempest_storm": "lightning",
+}
 
 @export var experience_manager: Node
 @export var upgrade_screen_scene: PackedScene
@@ -11,6 +41,7 @@ const CHEST_BONUS_CURRENCY: int = 25
 @export var level_up_screen_delay: float = 0.25
 
 var current_upgrades = {}
+var owned_weapon_ids: Array[String] = []
 var upgrade_pool: WeightedTable = WeightedTable.new()
 var evolutions: Array[AbilityEvolution] = []
 var unlocked_evolutions: Dictionary = {}
@@ -72,6 +103,7 @@ func _ready():
 	upgrade_pool.add_item(upgrade_lightning, 10)
 	upgrade_pool.add_item(upgrade_orbital_shield, 10)
 	if starting_ability == null or starting_ability.id == "sword":
+		owned_weapon_ids.append("sword")
 		upgrade_pool.add_item(upgrade_sword_rate, 10)
 		upgrade_pool.add_item(upgrade_sword_damage, 10)
 	else:
@@ -96,6 +128,8 @@ func _ready():
 func _register_starting_ability(ability: Ability) -> void:
 	if ability == null:
 		return
+	if (ability.id in BASE_WEAPON_IDS) and !(ability.id in owned_weapon_ids):
+		owned_weapon_ids.append(ability.id)
 	current_upgrades[ability.id] = {
 		"resource": ability,
 		"quantity": 1,
@@ -105,6 +139,36 @@ func _register_starting_ability(ability: Ability) -> void:
 		if existing != null and existing.id == ability.id:
 			upgrade_pool.remove_item(existing)
 	update_upgrade_pool(ability)
+
+
+func _is_base_weapon(upgrade: AbilityUpgrade) -> bool:
+	return upgrade != null and upgrade is Ability and !(upgrade is AbilityEvolution) and (upgrade.id in BASE_WEAPON_IDS)
+
+
+func get_owned_weapon_count() -> int:
+	return owned_weapon_ids.size()
+
+
+func get_weapon_level(weapon_id: String) -> int:
+	var base_id: String = EVOLUTION_BASE_WEAPON.get(weapon_id, weapon_id)
+	var level: int = 1 if (base_id in owned_weapon_ids or current_upgrades.has(base_id)) else 0
+	for upgrade_id in current_upgrades.keys():
+		if WEAPON_UPGRADE_PARENT.get(upgrade_id, "") == base_id:
+			level += int(current_upgrades[upgrade_id].get("quantity", 0))
+	return level
+
+
+func _lock_remaining_weapons() -> void:
+	for entry in upgrade_pool.items.duplicate():
+		var item := entry["item"] as AbilityUpgrade
+		if _is_base_weapon(item) and !(item.id in owned_weapon_ids):
+			upgrade_pool.remove_item(item)
+
+
+func _sync_evolution_levels() -> void:
+	for evo_id in EVOLUTION_BASE_WEAPON.keys():
+		if current_upgrades.has(evo_id):
+			current_upgrades[evo_id]["weapon_level"] = get_weapon_level(evo_id)
 
 
 func _add_to_pool_unique(upgrade: AbilityUpgrade, weight: int) -> void:
@@ -118,6 +182,15 @@ func _add_to_pool_unique(upgrade: AbilityUpgrade, weight: int) -> void:
 
 
 func apply_upgrade(upgrade: AbilityUpgrade):
+	if _is_base_weapon(upgrade) and !(upgrade.id in owned_weapon_ids):
+		if owned_weapon_ids.size() >= MAX_WEAPONS:
+			upgrade_pool.remove_item(upgrade)
+			_lock_remaining_weapons()
+			return
+		owned_weapon_ids.append(upgrade.id)
+		if owned_weapon_ids.size() >= MAX_WEAPONS:
+			_lock_remaining_weapons()
+
 	var has_upgrade = current_upgrades.has(upgrade.id)
 	if has_upgrade and upgrade.max_quantity > 0 and current_upgrades[upgrade.id]["quantity"] >= upgrade.max_quantity:
 		upgrade_pool.remove_item(upgrade)
@@ -134,6 +207,7 @@ func apply_upgrade(upgrade: AbilityUpgrade):
 		var current_quantity = current_upgrades[upgrade.id]["quantity"]
 		if current_quantity >= upgrade.max_quantity:
 			upgrade_pool.remove_item(upgrade)
+	_sync_evolution_levels()
 	update_upgrade_pool(upgrade)
 	GameEvents.emit_ability_upgrade_added(upgrade, current_upgrades)
 

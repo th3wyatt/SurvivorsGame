@@ -4,6 +4,14 @@ const SPAWN_RADIUS = 350
 const BOSS_SPAWN_RADIUS = 140
 const RING_SPAWN_RADIUS = 210
 const SWARM_SPACING = 18.0
+const RUN_DURATION_SECONDS: float = 300.0
+const MAX_RUN_TIME_HP_BONUS: float = 1.6
+const MAX_ACTIVE_ENEMIES: int = 75
+const WAVE_EVENT_HEADROOM: int = 16
+const MAX_SPAWN_BATCH: int = 8
+const RECYCLE_DISTANCE: float = 540.0
+
+@export var max_active_enemies: int = MAX_ACTIVE_ENEMIES
 
 @export var basic_enemy_scene:PackedScene
 @export var wizard_enemy_scene: PackedScene
@@ -147,13 +155,23 @@ func execute_wave_event(event: WaveEvent) -> Array[Node2D]:
 	if event.warning_text != "" and GameEvents != null:
 		GameEvents.emit_wave_announcement(event.warning_text)
 
+	var wave_cap: int = max_active_enemies + WAVE_EVENT_HEADROOM
+	var active_count: int = get_active_enemy_count()
+	var available: int = wave_cap - active_count
+	if available < event.count:
+		var culled: int = _cull_distant_enemies(event.count - available, player.global_position)
+		available = wave_cap - (active_count - culled)
+	var spawn_count: int = mini(event.count, maxi(available, 0))
+	if spawn_count <= 0:
+		return spawned
+
 	match event.event_type:
 		&"swarm_line":
 			var dir: Vector2 = Vector2.RIGHT.rotated(randf_range(0.0, TAU))
 			var perp: Vector2 = Vector2(-dir.y, dir.x)
-			var half_span: float = float(event.count - 1) * 0.5
+			var half_span: float = float(spawn_count - 1) * 0.5
 			var anchor: Vector2 = get_spawn_position(SPAWN_RADIUS)
-			for i in event.count:
+			for i in spawn_count:
 				var offset_pos: Vector2 = anchor + (perp * ((float(i) - half_span) * SWARM_SPACING))
 				var enemy := event.enemy_scene.instantiate() as Node2D
 				entities_layer.add_child(enemy)
@@ -162,8 +180,8 @@ func execute_wave_event(event: WaveEvent) -> Array[Node2D]:
 				spawned.append(enemy)
 		&"encirclement_ring":
 			var start_angle: float = randf_range(0.0, TAU)
-			for i in event.count:
-				var angle: float = start_angle + ((float(i) / float(max(event.count, 1))) * TAU)
+			for i in spawn_count:
+				var angle: float = start_angle + ((float(i) / float(max(spawn_count, 1))) * TAU)
 				var desired: Vector2 = player.global_position + (Vector2.RIGHT.rotated(angle) * RING_SPAWN_RADIUS)
 				var enemy := event.enemy_scene.instantiate() as Node2D
 				entities_layer.add_child(enemy)
@@ -171,7 +189,7 @@ func execute_wave_event(event: WaveEvent) -> Array[Node2D]:
 				_apply_run_scaling(enemy)
 				spawned.append(enemy)
 		&"elite_pack":
-			for i in event.count:
+			for i in spawn_count:
 				var enemy := event.enemy_scene.instantiate() as Node2D
 				entities_layer.add_child(enemy)
 				enemy.global_position = get_spawn_position(BOSS_SPAWN_RADIUS + 40.0)
@@ -184,6 +202,10 @@ func execute_wave_event(event: WaveEvent) -> Array[Node2D]:
 
 func get_enemy_hp_multiplier() -> float:
 	var mult: float = RunConfig.get_enemy_hp_multiplier() if RunConfig != null else 1.0
+	if arena_time_manager != null and arena_time_manager.has_method("get_time_elapsed"):
+		var elapsed: float = float(arena_time_manager.get_time_elapsed())
+		var progress: float = clampf(elapsed / RUN_DURATION_SECONDS, 0.0, 1.0)
+		mult *= 1.0 + (progress * MAX_RUN_TIME_HP_BONUS)
 	if arena_time_manager != null and arena_time_manager.has_method("get_endless_hp_multiplier"):
 		mult *= float(arena_time_manager.get_endless_hp_multiplier())
 	return mult
@@ -226,17 +248,64 @@ func _promote_to_elite(enemy: Node2D) -> void:
 		vial_drop.drop_percent += 1.0
 
 
+func get_active_enemy_count() -> int:
+	var count: int = 0
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if is_instance_valid(enemy) and !enemy.is_queued_for_deletion():
+			count += 1
+	return count
+
+
+func _cull_distant_enemies(max_to_cull: int, player_pos: Vector2) -> int:
+	if max_to_cull <= 0:
+		return 0
+	var min_dist_sq: float = RECYCLE_DISTANCE * RECYCLE_DISTANCE
+	var candidates: Array[Dictionary] = []
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if !(node is Node2D) or !is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
+		if node.is_in_group("boss") or node.is_in_group("elite"):
+			continue
+		var enemy_node := node as Node2D
+		var dist_sq: float = enemy_node.global_position.distance_squared_to(player_pos)
+		if dist_sq >= min_dist_sq:
+			candidates.append({"node": enemy_node, "dist_sq": dist_sq})
+	if candidates.is_empty():
+		return 0
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["dist_sq"]) > float(b["dist_sq"])
+	)
+	var culled: int = 0
+	for i in mini(max_to_cull, candidates.size()):
+		var target := candidates[i]["node"] as Node2D
+		target.queue_free()
+		culled += 1
+	return culled
+
+
 func on_timer_timeout():
 	timer.start()
 	
-	var player = get_tree().get_first_node_in_group("player")
+	var player = get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
 		return
-	
-	for i in number_to_spawn:
+
+	var entities_layer = get_tree().get_first_node_in_group("entities_layer")
+	if entities_layer == null:
+		return
+
+	var active_count: int = get_active_enemy_count()
+	var available: int = max_active_enemies - active_count
+	if available <= 0:
+		var culled: int = _cull_distant_enemies(mini(number_to_spawn, 3), player.global_position)
+		available = max_active_enemies - (active_count - culled)
+	if available <= 0:
+		return
+
+	var spawn_count: int = mini(number_to_spawn, available)
+	for i in spawn_count:
 		var enemy_scene = enemy_table.pick_item()
 		var enemy = enemy_scene.instantiate() as Node2D
-		var entities_layer = get_tree().get_first_node_in_group("entities_layer")
 		entities_layer.add_child(enemy)
 		enemy.global_position = get_spawn_position()
 		_apply_run_scaling(enemy)
@@ -263,7 +332,7 @@ func on_arena_difficulty_increased(arena_difficulty: int):
 		enemy_table.add_item(splitter_enemy_scene, 8)
 
 	if (arena_difficulty % 6) == 0:
-		number_to_spawn += 1
+		number_to_spawn = mini(number_to_spawn + 1, MAX_SPAWN_BATCH)
 
 	for event in wave_events:
 		if event != null and event.trigger_difficulty == arena_difficulty:
@@ -277,9 +346,19 @@ func _spawn_endless_elite_surge() -> void:
 	var entities_layer = get_tree().get_first_node_in_group("entities_layer")
 	if entities_layer == null:
 		return
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	var surge_cap: int = max_active_enemies + WAVE_EVENT_HEADROOM
+	var active_count: int = get_active_enemy_count()
+	var available: int = surge_cap - active_count
+	if available < 3 and player != null:
+		var culled: int = _cull_distant_enemies(3 - available, player.global_position)
+		available = surge_cap - (active_count - culled)
+	var spawn_count: int = mini(3, maxi(available, 0))
+	if spawn_count <= 0:
+		return
 	if GameEvents != null:
 		GameEvents.emit_wave_announcement("ENDLESS ELITE SURGE!")
-	for i in 3:
+	for i in spawn_count:
 		var enemy_scene = enemy_table.pick_item()
 		if enemy_scene == null:
 			continue

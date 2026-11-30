@@ -82,3 +82,46 @@ func test_elite_pack_applies_elite_buffs_and_group() -> void:
 		assert_almost_eq(hc.current_health, 56.0, 0.01)
 		assert_almost_eq((elite.get_node("Visuals") as Node2D).scale.x, 1.25, 0.01)
 		assert_almost_eq(elite.get_node("VialDropComponent").drop_percent, 1.6, 0.01)
+
+
+func test_enemy_manager_enforces_active_cap_recycles_distant_and_always_spawns_boss() -> void:
+	var fixture: Dictionary = _create_wave_fixture()
+	var manager: Node = fixture["manager"]
+	var entities: Node2D = fixture["entities"]
+	manager.max_active_enemies = 5
+	manager.number_to_spawn = 4
+
+	# First spawn adds 4 enemies; second spawn only adds 1 to hit cap of 5
+	manager.on_timer_timeout()
+	assert_eq(manager.get_active_enemy_count(), 4)
+	manager.on_timer_timeout()
+	assert_eq(manager.get_active_enemy_count(), 5)
+
+	# Move all 5 enemies close to the player -> third tick must NOT exceed cap
+	for child in entities.get_children():
+		if child.is_in_group("enemy"):
+			(child as Node2D).global_position = Vector2(120, 0)
+	manager.on_timer_timeout()
+	assert_eq(manager.get_active_enemy_count(), 5, "Regular spawns must never exceed max_active_enemies")
+
+	# Move one enemy far off-screen (> RECYCLE_DISTANCE) -> next tick recycles it cleanly
+	var distant_enemy: Node2D = null
+	for child in entities.get_children():
+		if child.is_in_group("enemy"):
+			distant_enemy = child as Node2D
+			distant_enemy.global_position = Vector2(900, 0)
+			break
+	manager.on_timer_timeout()
+	assert_true(distant_enemy.is_queued_for_deletion(), "Distant off-screen enemy should be recycled at cap")
+	assert_eq(manager.get_active_enemy_count(), 5, "Active enemy count should remain at cap after recycling")
+
+	# Bosses must ALWAYS spawn even when at the regular enemy cap
+	var boss: Node2D = manager.spawn_boss()
+	assert_not_null(boss, "Boss must still spawn even when at max_active_enemies")
+	if GameEvents != null and GameEvents.has_method("reset_hitstop"):
+		GameEvents.reset_hitstop()
+
+	# Batch spawn count caps at MAX_SPAWN_BATCH
+	for i in 20:
+		manager.on_arena_difficulty_increased((i + 1) * 6)
+	assert_lte(manager.number_to_spawn, manager.MAX_SPAWN_BATCH)

@@ -85,7 +85,7 @@ func test_hard_mode_scales_enemy_stats_and_meta_currency() -> void:
 	enemy_manager.arena_time_manager = atm
 	add_child_autofree(enemy_manager)
 
-	var expected_hp_mult: float = 1.3 * 1.24
+	var expected_hp_mult: float = 1.3 * 2.6 * 1.24
 	assert_almost_eq(enemy_manager.get_enemy_hp_multiplier(), expected_hp_mult, 0.001)
 	assert_almost_eq(enemy_manager.get_enemy_speed_multiplier(), 1.3, 0.001)
 
@@ -97,7 +97,7 @@ func test_hard_mode_scales_enemy_stats_and_meta_currency() -> void:
 			break
 	assert_not_null(spawned_enemy, "EnemyManager should spawn an enemy")
 	var hc := spawned_enemy.get_node("HealthComponent") as HealthComponent
-	assert_almost_eq(hc.max_health, 10.0 * expected_hp_mult, 0.05, "Spawned enemy HP should reflect Hard + Endless multipliers")
+	assert_almost_eq(hc.max_health, 10.0 * expected_hp_mult, 0.05, "Spawned enemy HP should reflect Hard + Run-Time + Endless multipliers")
 
 	var start_currency: int = MetaProgression.get_currency()
 	for i in 4:

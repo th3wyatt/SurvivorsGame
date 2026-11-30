@@ -29,7 +29,8 @@ func update_progress():
 	var max_quantity: int = max(upgrade.max_quantity, 1)
 	var is_maxed: bool = current_quantity >= max_quantity
 	var currency: int = MetaProgression.get_currency()
-	var can_afford: bool = currency >= upgrade.experience_cost
+	var next_cost: int = MetaProgression.get_upgrade_cost(upgrade, current_quantity)
+	var can_afford: bool = currency >= next_cost
 
 	progress_bar.value = min(float(current_quantity) / float(max_quantity), 1.0)
 	purchase_button.disabled = !can_afford || is_maxed
@@ -38,8 +39,8 @@ func update_progress():
 		count_label.text = "Maxed"
 		cost_icon.visible = false
 	else:
-		purchase_button.text = "Purchase (%d)" % upgrade.experience_cost
-		count_label.text = "Cost: %d" % upgrade.experience_cost
+		purchase_button.text = "Purchase (%d)" % next_cost
+		count_label.text = "Cost: %d" % next_cost
 		cost_icon.visible = true
 	progress_label.text = "Lv. %d/%d" % [current_quantity, max_quantity]
 
@@ -50,7 +51,8 @@ func on_purchased_pressed():
 	var current_quantity: int = int(MetaProgression.get_upgrade_count(upgrade.id))
 	if current_quantity >= upgrade.max_quantity:
 		return
-	if !MetaProgression.spend_currency(upgrade.experience_cost):
+	var next_cost: int = MetaProgression.get_upgrade_cost(upgrade, current_quantity)
+	if !MetaProgression.spend_currency(next_cost):
 		return
 	MetaProgression.add_meta_upgrade(upgrade)
 	get_tree().call_group("meta_upgrade_card", "update_progress")

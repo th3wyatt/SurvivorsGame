@@ -77,10 +77,33 @@ func test_meta_menu_lists_all_8_upgrades_and_refund_restores_currency() -> void:
 	assert_false(menu.refund_button.disabled, "Refund button should be enabled when upgrades are owned")
 
 	menu.on_refund_pressed()
-	assert_eq(MetaProgression.get_currency(), 100 + (2 * 60) + 250, "Refund should restore exact cost of all upgrades")
+	assert_eq(MetaProgression.get_currency(), 100 + 60 + 90 + 250, "Refund should restore exact escalating cost of all upgrades")
 	assert_eq(MetaProgression.get_upgrade_count("base_damage"), 0)
 	assert_eq(MetaProgression.get_upgrade_count("revival"), 0)
 	assert_true(menu.refund_button.disabled, "Refund button should disable after refunding all upgrades")
+
+
+func test_legacy_overcapped_meta_upgrades_clamp_and_refund_and_vial_drop_is_multiplicative() -> void:
+	var overcapped := {
+		"meta_upgrade_currency": 100,
+		"meta_upgrades": {
+			"experience_gain": {"quantity": 20},
+			"health_regeneration": {"quantity": 12},
+		},
+	}
+	var migrated: Dictionary = MetaProgression.migrate_save_data(overcapped)
+	assert_eq(migrated["meta_upgrades"]["experience_gain"]["quantity"], 5)
+	assert_eq(migrated["meta_upgrades"]["health_regeneration"]["quantity"], 5)
+	assert_eq(migrated["meta_upgrade_currency"], 100 + (15 * 50) + (7 * 100))
+
+	MetaProgression.save_data = migrated
+	var enemy := BASIC_ENEMY_SCENE.instantiate() as Node2D
+	entities_layer.add_child(enemy)
+	var vial_drop := enemy.get_node("VialDropComponent")
+	# Basic enemy base drop 0.35 * (1 + 5 * 0.08) = 0.49 (never multi-dropping 5+ vials)
+	assert_almost_eq(vial_drop.get_adjusted_drop_percent(), 0.35 * 1.40, 0.001)
+	vial_drop.drop_percent = 0.85
+	assert_almost_eq(vial_drop.get_adjusted_drop_percent(), 0.95, 0.001, "Normal enemy drop chance must cap below 1.0")
 
 
 func test_all_8_meta_cards_fit_viewport_and_can_be_purchased() -> void:

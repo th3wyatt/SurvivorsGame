@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_1qhj4")
 id = "experience_gain"
-max_quantity = 50
-experience_cost = 50
+max_quantity = 5
+experience_cost = 75
 title = "Increase Experience"
-description = "Increases XP drop rate by 10% per level."
+description = "Increases XP drop chance by 8% per level."

@@ -8,11 +8,23 @@ func _ready():
 	health_component.died.connect(on_died)
 
 
-func on_died():
+const META_XP_MULT_PER_RANK: float = 0.08
+const MAX_META_XP_RANKS: int = 5
+const MAX_NORMAL_DROP_CHANCE: float = 0.95
+
+
+func get_adjusted_drop_percent() -> float:
 	var adjusted_drop_percent: float = drop_percent
-	var experience_gain_upgrade_count: int = int(MetaProgression.get_upgrade_count("experience_gain"))
+	var experience_gain_upgrade_count: int = mini(int(MetaProgression.get_upgrade_count("experience_gain")), MAX_META_XP_RANKS)
 	if experience_gain_upgrade_count > 0:
-		adjusted_drop_percent += 0.1 * float(experience_gain_upgrade_count)
+		adjusted_drop_percent *= (1.0 + (META_XP_MULT_PER_RANK * float(experience_gain_upgrade_count)))
+	if drop_percent < 1.0:
+		adjusted_drop_percent = minf(adjusted_drop_percent, MAX_NORMAL_DROP_CHANCE)
+	return adjusted_drop_percent
+
+
+func on_died():
+	var adjusted_drop_percent: float = get_adjusted_drop_percent()
 	
 	if vial_scene == null:
 		return

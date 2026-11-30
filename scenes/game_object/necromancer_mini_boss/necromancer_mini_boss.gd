@@ -13,6 +13,7 @@ const TELEGRAPH_DURATION: float = 0.55
 const VOLLEY_COUNT: int = 8
 const SUMMON_COUNT: int = 3
 const SUMMON_RADIUS: float = 28.0
+const MAX_ENEMIES_FOR_SUMMON: int = 90
 
 @export var is_final_boss: bool = false
 @export var projectile_scene: PackedScene
@@ -101,10 +102,14 @@ func summon_minions(count: int = SUMMON_COUNT) -> Array[Node2D]:
 	var entities_layer := get_tree().get_first_node_in_group("entities_layer")
 	if entities_layer == null:
 		return summoned
+	var active_count: int = get_tree().get_nodes_in_group("enemy").size()
+	var spawn_count: int = mini(count, maxi(MAX_ENEMIES_FOR_SUMMON - active_count, 0))
+	if spawn_count <= 0:
+		return summoned
 
 	var base_angle: float = randf_range(0.0, TAU)
-	for i in count:
-		var angle: float = base_angle + ((float(i) / float(max(count, 1))) * TAU)
+	for i in spawn_count:
+		var angle: float = base_angle + ((float(i) / float(max(spawn_count, 1))) * TAU)
 		var minion := summon_enemy_scene.instantiate() as Node2D
 		entities_layer.add_child(minion)
 		minion.global_position = global_position + (Vector2.RIGHT.rotated(angle) * SUMMON_RADIUS)

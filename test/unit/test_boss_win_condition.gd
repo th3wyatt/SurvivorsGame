@@ -75,11 +75,11 @@ func test_boss_health_bar_tracks_damage_and_defeat_triggers_victory() -> void:
 	var boss := get_tree().get_first_node_in_group("boss") as CyclopsBoss
 	assert_not_null(boss)
 
-	boss.health_component.damage(250.0)
+	boss.health_component.damage(400.0)
 	assert_almost_eq(boss_bar.health_progress_bar.value, 0.5, 0.01)
 	assert_false(arena_time.victory_triggered)
 
-	boss.health_component.damage(250.0)
+	boss.health_component.damage(400.0)
 	await get_tree().process_frame
 
 	assert_true(arena_time.victory_triggered)
@@ -154,10 +154,25 @@ func test_cyclops_enrages_at_half_health_and_expands_shockwave_volley() -> void:
 	var base_volley: Array[EnemyProjectile] = boss.fire_shockwave_volley()
 	assert_eq(base_volley.size(), CyclopsBoss.BASE_VOLLEY_COUNT)
 
-	boss.health_component.damage(250.0)
+	boss.health_component.damage(400.0)
 	assert_true(boss.is_enraged)
 	assert_eq(boss.velocity_component.max_speed, CyclopsBoss.ENRAGE_SPEED)
 	assert_almost_eq(boss.jump_timer.wait_time, CyclopsBoss.ENRAGE_JUMP_WAIT_TIME, 0.01)
 
 	var enraged_volley: Array[EnemyProjectile] = boss.fire_shockwave_volley()
 	assert_eq(enraged_volley.size(), CyclopsBoss.ENRAGED_VOLLEY_COUNT)
+
+
+func test_enemy_manager_scales_enemy_hp_over_five_minute_run() -> void:
+	var fixture: Dictionary = _create_boss_fixture()
+	var arena_time: Node = fixture["arena_time"]
+	var enemy_manager: Node = fixture["enemy_manager"]
+
+	arena_time.elapsed_time = 0.0
+	assert_almost_eq(enemy_manager.get_enemy_hp_multiplier(), 1.0, 0.001)
+
+	arena_time.elapsed_time = 150.0
+	assert_almost_eq(enemy_manager.get_enemy_hp_multiplier(), 1.8, 0.001)
+
+	arena_time.elapsed_time = 300.0
+	assert_almost_eq(enemy_manager.get_enemy_hp_multiplier(), 2.6, 0.001)

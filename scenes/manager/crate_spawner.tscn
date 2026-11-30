@@ -8,5 +8,5 @@ script = ExtResource("1_script")
 crate_scene = ExtResource("2_crate")
 
 [node name="Timer" type="Timer" parent="."]
-wait_time = 18.0
+wait_time = 28.0
 autostart = true

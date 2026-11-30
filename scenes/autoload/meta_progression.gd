@@ -5,6 +5,11 @@ signal upgrades_changed
 
 const SAVE_FILE_PATH = "user://game.save"
 const SAVE_VERSION: int = 2
+const COST_ESCALATION_PER_RANK: float = 0.5
+const LEGACY_UPGRADE_CAPS: Dictionary = {
+	"experience_gain": {"max": 5, "refund_unit": 50},
+	"health_regeneration": {"max": 5, "refund_unit": 100},
+}
 
 var save_data: Dictionary = create_default_save_data()
 var _currency_fraction: float = 0.0
@@ -36,7 +41,16 @@ func migrate_save_data(raw_data: Variant) -> Dictionary:
 
 	var raw_upgrades: Variant = src.get("meta_upgrades", {})
 	if raw_upgrades is Dictionary:
-		merged["meta_upgrades"] = (raw_upgrades as Dictionary).duplicate(true)
+		var cleaned_upgrades: Dictionary = (raw_upgrades as Dictionary).duplicate(true)
+		for cap_id in LEGACY_UPGRADE_CAPS.keys():
+			if cleaned_upgrades.has(cap_id) and cleaned_upgrades[cap_id] is Dictionary:
+				var qty: int = int(cleaned_upgrades[cap_id].get("quantity", 0))
+				var cap: int = int(LEGACY_UPGRADE_CAPS[cap_id]["max"])
+				if qty > cap:
+					var excess: int = qty - cap
+					cleaned_upgrades[cap_id]["quantity"] = cap
+					merged["meta_upgrade_currency"] += excess * int(LEGACY_UPGRADE_CAPS[cap_id]["refund_unit"])
+		merged["meta_upgrades"] = cleaned_upgrades
 
 	var raw_chars: Variant = src.get("unlocked_characters", ["knight"])
 	var unlocked: Array = ["knight"]
@@ -121,14 +135,21 @@ func has_any_meta_upgrades() -> bool:
 	return false
 
 
+func get_upgrade_cost(upgrade: MetaUpgrade, current_rank: int = -1) -> int:
+	if upgrade == null:
+		return 0
+	var rank: int = current_rank if current_rank >= 0 else get_upgrade_count(upgrade.id)
+	return int(round(float(upgrade.experience_cost) * (1.0 + (COST_ESCALATION_PER_RANK * float(rank)))))
+
+
 func refund_all_meta_upgrades(upgrades: Array[MetaUpgrade]) -> int:
 	var total_refund: int = 0
 	for upgrade in upgrades:
 		if upgrade == null:
 			continue
 		var qty: int = get_upgrade_count(upgrade.id)
-		if qty > 0:
-			total_refund += qty * upgrade.experience_cost
+		for rank in qty:
+			total_refund += get_upgrade_cost(upgrade, rank)
 	save_data["meta_upgrades"] = {}
 	if total_refund > 0:
 		save_data["meta_upgrade_currency"] = get_currency() + total_refund

@@ -1,10 +1,10 @@
 class_name CrateSpawner
 extends Node
 
-const MAX_CRATES: int = 6
+const MAX_CRATES: int = 4
 const MIN_RADIUS: float = 140.0
 const MAX_RADIUS: float = 260.0
-const INITIAL_CRATES: int = 2
+const INITIAL_CRATES: int = 1
 
 @export var crate_scene: PackedScene
 @export var spawn_starter_crates: bool = true

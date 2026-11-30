@@ -54,17 +54,60 @@ func test_new_abilities_unlock_dependent_upgrades():
 	assert_has(after_frost, "frost_aura_damage")
 	assert_has(after_frost, "frost_aura_radius")
 
-	manager.apply_upgrade(manager.upgrade_lightning)
-	var after_lightning: Array[String] = get_pool_ids(manager)
+	# Test remaining weapon families on a fresh manager so we stay within the 3-weapon cap
+	var manager2 := UPGRADE_MANAGER_SCENE.instantiate()
+	add_child_autofree(manager2)
+
+	manager2.apply_upgrade(manager2.upgrade_lightning)
+	var after_lightning: Array[String] = get_pool_ids(manager2)
 	assert_does_not_have(after_lightning, "lightning")
 	assert_has(after_lightning, "lightning_damage")
 	assert_has(after_lightning, "lightning_chains")
 
-	manager.apply_upgrade(manager.upgrade_orbital_shield)
-	var after_shields: Array[String] = get_pool_ids(manager)
+	manager2.apply_upgrade(manager2.upgrade_orbital_shield)
+	var after_shields: Array[String] = get_pool_ids(manager2)
 	assert_does_not_have(after_shields, "orbital_shield")
 	assert_has(after_shields, "orbital_shield_count")
 	assert_has(after_shields, "orbital_shield_speed")
+
+
+func test_three_weapon_cap_locks_other_weapons_but_allows_evolutions_and_carries_level() -> void:
+	var manager := UPGRADE_MANAGER_SCENE.instantiate()
+	add_child_autofree(manager)
+
+	# Starts with Sword (1/3)
+	assert_eq(manager.get_owned_weapon_count(), 1)
+	manager.apply_upgrade(manager.upgrade_fireball) # 2/3
+	assert_eq(manager.get_owned_weapon_count(), 2)
+	assert_has(get_pool_ids(manager), "axe", "Other weapons stay available before reaching 3 weapons")
+
+	manager.apply_upgrade(manager.upgrade_lightning) # 3/3 -> cap reached!
+	assert_eq(manager.get_owned_weapon_count(), 3)
+	var locked_pool: Array[String] = get_pool_ids(manager)
+	for locked_id in ["axe", "anvil", "frost_aura", "orbital_shield"]:
+		assert_does_not_have(locked_pool, locked_id, "%s must be locked out at 3-weapon cap" % locked_id)
+
+	# Direct application of a 4th base weapon must be blocked
+	manager.apply_upgrade(manager.upgrade_axe)
+	assert_false(manager.current_upgrades.has("axe"))
+	assert_eq(manager.get_owned_weapon_count(), 3)
+
+	# Evolutions are NOT affected by the 3-weapon cap and carry over the base weapon's level
+	for _i in 3:
+		manager.apply_upgrade(manager.upgrade_sword_rate)
+	manager.apply_upgrade(manager.upgrade_sword_damage)
+	assert_eq(manager.get_weapon_level("sword"), 5)
+	assert_has(get_pool_ids(manager), "phantom_blade", "Evolution must still unlock at 3-weapon cap")
+
+	manager.apply_upgrade(manager.evolution_phantom_blade)
+	assert_true(manager.current_upgrades.has("phantom_blade"))
+	assert_eq(manager.current_upgrades["phantom_blade"]["weapon_level"], 5, "Evolution should carry over base weapon level")
+	assert_eq(manager.get_weapon_level("phantom_blade"), 5)
+
+	# Subsequent sub-upgrades continue advancing the evolved weapon's tracked level
+	manager.apply_upgrade(manager.upgrade_sword_damage)
+	assert_eq(manager.current_upgrades["phantom_blade"]["weapon_level"], 6)
+	assert_eq(manager.get_weapon_level("phantom_blade"), 6)
 
 
 func test_passive_upgrade_removed_from_pool_at_max_quantity():

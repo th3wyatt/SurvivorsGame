@@ -31,11 +31,11 @@ func test_meta_menu_displays_integer_wallet_and_card_shows_rank_progress() -> vo
 	add_child_autofree(card)
 	card.set_meta_upgrade(HEALTH_REGEN_UPGRADE)
 
-	assert_eq(card.progress_label.text, "Lv. 1/50")
-	assert_eq(card.count_label.text, "Cost: 100")
-	assert_almost_eq(card.progress_bar.value, 1.0 / 50.0, 0.01)
+	assert_eq(card.progress_label.text, "Lv. 1/5")
+	assert_eq(card.count_label.text, "Cost: 150")
+	assert_almost_eq(card.progress_bar.value, 1.0 / 5.0, 0.01)
 	assert_false(card.purchase_button.disabled)
-	assert_eq(card.purchase_button.text, "Purchase (100)")
+	assert_eq(card.purchase_button.text, "Purchase (150)")
 
 
 func test_meta_card_disables_when_unaffordable_or_maxed() -> void:
@@ -48,18 +48,18 @@ func test_meta_card_disables_when_unaffordable_or_maxed() -> void:
 	add_child_autofree(card)
 	card.set_meta_upgrade(HEALTH_REGEN_UPGRADE)
 	assert_true(card.purchase_button.disabled)
-	assert_eq(card.progress_label.text, "Lv. 0/50")
+	assert_eq(card.progress_label.text, "Lv. 0/5")
 	assert_almost_eq(card.progress_bar.value, 0.0, 0.001)
 
 	MetaProgression.save_data = {
 		"meta_upgrade_currency": 500,
 		"meta_upgrades": {
-			"health_regeneration": {"quantity": 50}
+			"health_regeneration": {"quantity": 5}
 		}
 	}
 	card.update_progress()
 	assert_true(card.purchase_button.disabled)
 	assert_eq(card.purchase_button.text, "Max")
 	assert_eq(card.count_label.text, "Maxed")
-	assert_eq(card.progress_label.text, "Lv. 50/50")
+	assert_eq(card.progress_label.text, "Lv. 5/5")
 	assert_almost_eq(card.progress_bar.value, 1.0, 0.001)

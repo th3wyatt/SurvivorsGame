@@ -27,13 +27,13 @@ func _build_drop_table() -> void:
 	if vial_scene != null:
 		drop_table.add_item(&"vial_cluster", 35)
 	if health_pickup_scene != null:
-		drop_table.add_item(&"health", 30)
+		drop_table.add_item(&"health", 36)
 	if magnet_pickup_scene != null:
-		drop_table.add_item(&"magnet", 15)
+		drop_table.add_item(&"magnet", 10)
 	if bomb_pickup_scene != null:
-		drop_table.add_item(&"bomb", 12)
+		drop_table.add_item(&"bomb", 15)
 	if treasure_chest_scene != null:
-		drop_table.add_item(&"chest", 8)
+		drop_table.add_item(&"chest", 4)
 
 
 func on_hit() -> void:
