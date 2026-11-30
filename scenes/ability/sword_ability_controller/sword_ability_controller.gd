@@ -69,6 +69,9 @@ func on_timer_timeout():
 		sword_instance.scale = Vector2.ONE * stats.area_multiplier
 	else:
 		sword_instance.hitbox_component.damage = raw_damage
+	sword_instance.hitbox_component.knockback_force = 95.0
+	sword_instance.hitbox_component.knockback_origin = player.global_position
+	sword_instance.hitbox_component.has_knockback_origin = true
 	sword_instance.global_position = enemies[0].global_position
 	sword_instance.global_position += Vector2.RIGHT.rotated(randf_range(0, TAU)) * 4
 	

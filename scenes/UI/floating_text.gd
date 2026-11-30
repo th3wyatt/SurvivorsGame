@@ -5,9 +5,12 @@ func _ready():
 	pass
 	
 
-func start(text: String, is_crit: bool = false):
+func start(text: String, is_crit: bool = false, color_override: Color = Color.WHITE):
 	$Label.text = "%s!" % text if is_crit else text
-	$Label.modulate = Color(1.0, 0.85, 0.25) if is_crit else Color.WHITE
+	if is_crit:
+		$Label.modulate = Color(1.0, 0.85, 0.25)
+	else:
+		$Label.modulate = color_override
 	var peak_scale: float = 1.9 if is_crit else 1.5
 	
 	var tween = create_tween()

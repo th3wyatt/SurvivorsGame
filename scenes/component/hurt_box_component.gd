@@ -4,6 +4,8 @@ class_name HurtBoxComponent
 signal hit
 
 @export var health_component: HealthComponent
+@export var velocity_component: Node
+@export var status_effect_component: StatusEffectComponent
 
 var floating_text_scene = preload("res://scenes/UI/floating_text.tscn") as PackedScene
 
@@ -22,6 +24,26 @@ func apply_hitbox(hitbox_component: HitboxComponent) -> void:
 		return
 	
 	health_component.damage(hitbox_component.damage)
+
+	var vel_comp: Node = velocity_component
+	if vel_comp == null and owner != null:
+		vel_comp = owner.get_node_or_null("VelocityComponent")
+	if vel_comp != null and hitbox_component.knockback_force > 0.0 and vel_comp.has_method("apply_knockback"):
+		var origin: Vector2 = hitbox_component.knockback_origin if hitbox_component.has_knockback_origin else hitbox_component.global_position
+		var kb_dir: Vector2 = (global_position - origin).normalized()
+		if kb_dir == Vector2.ZERO:
+			kb_dir = Vector2.RIGHT
+		vel_comp.apply_knockback(kb_dir, hitbox_component.knockback_force)
+
+	var status_comp: StatusEffectComponent = status_effect_component
+	if status_comp == null and owner != null:
+		status_comp = owner.get_node_or_null("StatusEffectComponent") as StatusEffectComponent
+	if status_comp != null and hitbox_component.status_effect_type != &"":
+		status_comp.apply_status(
+			hitbox_component.status_effect_type,
+			hitbox_component.status_duration,
+			hitbox_component.status_potency
+		)
 	
 	var foreground_layer = get_tree().get_first_node_in_group("foreground_layer")
 	if foreground_layer != null:

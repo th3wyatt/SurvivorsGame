@@ -87,6 +87,11 @@ func _spawn_phantom_slash(foreground_layer: Node2D, target_pos: Vector2, slash_a
 		sword_instance.hitbox_component.is_crit = damage_result["is_crit"]
 	else:
 		sword_instance.hitbox_component.damage = raw_damage
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	sword_instance.hitbox_component.knockback_force = 135.0
+	if player != null:
+		sword_instance.hitbox_component.knockback_origin = player.global_position
+		sword_instance.hitbox_component.has_knockback_origin = true
 
 	sword_instance.scale = Vector2.ONE * area_scale
 	sword_instance.modulate = Color(0.55, 0.95, 1.0, 1.0)

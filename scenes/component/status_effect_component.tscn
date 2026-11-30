@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/component/status_effect_component.gd" id="1_status"]
+[ext_resource type="Texture2D" uid="uid://b2gxdlhdl18ps" path="res://assets/particle.png" id="2_particle"]
+
+[sub_resource type="Curve" id="Curve_fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_burn"]
+colors = PackedColorArray(1, 0.88, 0.3, 1, 1, 0.28, 0.06, 0)
+
+[sub_resource type="Gradient" id="Gradient_frost"]
+colors = PackedColorArray(0.92, 0.99, 1, 1, 0.4, 0.85, 1, 0)
+
+[node name="StatusEffectComponent" type="Node2D"]
+script = ExtResource("1_status")
+
+[node name="BurnParticles" type="CPUParticles2D" parent="."]
+position = Vector2(0, -6)
+emitting = false
+amount = 10
+lifetime = 0.45
+texture = ExtResource("2_particle")
+emission_shape = 1
+emission_sphere_radius = 6.0
+direction = Vector2(0, -1)
+spread = 35.0
+gravity = Vector2(0, -28)
+initial_velocity_min = 12.0
+initial_velocity_max = 26.0
+scale_amount_min = 0.25
+scale_amount_max = 0.55
+scale_amount_curve = SubResource("Curve_fade")
+color_ramp = SubResource("Gradient_burn")
+
+[node name="FrostParticles" type="CPUParticles2D" parent="."]
+position = Vector2(0, -6)
+emitting = false
+amount = 10
+lifetime = 0.6
+texture = ExtResource("2_particle")
+emission_shape = 1
+emission_sphere_radius = 8.0
+direction = Vector2(0, 1)
+spread = 180.0
+gravity = Vector2(0, 10)
+initial_velocity_min = 4.0
+initial_velocity_max = 14.0
+scale_amount_min = 0.22
+scale_amount_max = 0.45
+scale_amount_curve = SubResource("Curve_fade")
+color_ramp = SubResource("Gradient_frost")

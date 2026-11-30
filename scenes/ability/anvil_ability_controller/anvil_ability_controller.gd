@@ -69,6 +69,7 @@ func on_timer_timeout():
 			anvil_ability.scale = Vector2.ONE * stats.area_multiplier
 		else:
 			anvil_ability.hit_box_component.damage = BASE_DAMAGE
+		anvil_ability.hit_box_component.knockback_force = 155.0
 	
 
 func on_ability_upgrade_added(upgrade: AbilityUpgrade, current_upgrades: Dictionary):

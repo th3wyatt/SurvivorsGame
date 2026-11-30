@@ -15,6 +15,7 @@
 [ext_resource type="AudioStream" uid="uid://b8suv2vvcmsoe" path="res://assets/audio/footstep_carpet_002.ogg" id="13_5rxbr"]
 [ext_resource type="AudioStream" uid="uid://d3ycujqxqxjin" path="res://assets/audio/footstep_carpet_003.ogg" id="14_w3cr3"]
 [ext_resource type="AudioStream" uid="uid://dairhf8gy5oe7" path="res://assets/audio/footstep_carpet_004.ogg" id="15_c5e1b"]
+[ext_resource type="PackedScene" path="res://scenes/component/status_effect_component.tscn" id="16_status"]
 
 [sub_resource type="Animation" id="Animation_qbq5t"]
 length = 0.001
@@ -106,6 +107,11 @@ drop_percent = 0.35
 health_component = NodePath("../HealthComponent")
 
 [node name="VelocityComponent" parent="." unique_id=1649964877 instance=ExtResource("4_b0msv")]
+
+[node name="StatusEffectComponent" parent="." node_paths=PackedStringArray("health_component", "velocity_component", "sprite") instance=ExtResource("16_status")]
+health_component = NodePath("../HealthComponent")
+velocity_component = NodePath("../VelocityComponent")
+sprite = NodePath("../Visuals/Sprite2D")
 
 [node name="HitFlashComponent" parent="." unique_id=997234323 node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("5_3pan5")]
 health_component = NodePath("../HealthComponent")

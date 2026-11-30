@@ -15,6 +15,7 @@
 [ext_resource type="AudioStream" uid="uid://b8suv2vvcmsoe" path="res://assets/audio/footstep_carpet_002.ogg" id="13_s2"]
 [ext_resource type="AudioStream" uid="uid://d3ycujqxqxjin" path="res://assets/audio/footstep_carpet_003.ogg" id="14_s3"]
 [ext_resource type="AudioStream" uid="uid://dairhf8gy5oe7" path="res://assets/audio/footstep_carpet_004.ogg" id="15_s4"]
+[ext_resource type="PackedScene" path="res://scenes/component/status_effect_component.tscn" id="16_status"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -85,6 +86,11 @@ health_component = NodePath("../HealthComponent")
 [node name="VelocityComponent" parent="." instance=ExtResource("4_vel")]
 max_speed = 42
 acceleration = 8.0
+
+[node name="StatusEffectComponent" parent="." node_paths=PackedStringArray("health_component", "velocity_component", "sprite") instance=ExtResource("16_status")]
+health_component = NodePath("../HealthComponent")
+velocity_component = NodePath("../VelocityComponent")
+sprite = NodePath("../Visuals/Sprite2D")
 
 [node name="HitFlashComponent" parent="." node_paths=PackedStringArray("health_component", "sprite") instance=ExtResource("5_flash")]
 health_component = NodePath("../HealthComponent")
