@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WaveEvent" format=3]
+
+[ext_resource type="Script" path="res://resources/waves/wave_event.gd" id="1_wave"]
+[ext_resource type="PackedScene" path="res://scenes/game_object/charger_enemy/charger_enemy.tscn" id="2_charger"]
+
+[resource]
+script = ExtResource("1_wave")
+id = "charger_stampede"
+trigger_difficulty = 30
+event_type = &"elite_pack"
+enemy_scene = ExtResource("2_charger")
+count = 3
+warning_text = "Elite Charger Pack!"
