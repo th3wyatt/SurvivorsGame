@@ -134,6 +134,14 @@ streams = Array[AudioStream]([ExtResource("5_yysdm"), ExtResource("6_6e250"), Ex
 wait_time = 0.5
 one_shot = true
 
+[node name="DashDurationTimer" type="Timer" parent="."]
+wait_time = 0.16
+one_shot = true
+
+[node name="DashCooldownTimer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+
 [node name="HealthBar" type="ProgressBar" parent="." unique_id=386486062]
 custom_minimum_size = Vector2(32, 6)
 offset_left = -16.0

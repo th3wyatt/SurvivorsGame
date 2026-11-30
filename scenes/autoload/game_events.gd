@@ -6,6 +6,7 @@ signal player_damaged
 signal boss_spawned(boss_name: String, health_component: HealthComponent)
 signal boss_died(boss: Node2D)
 signal wave_announcement(text: String)
+signal player_dashed(cooldown_duration: float)
 
 
 func emit_experience_vial_collected(number:float):
@@ -30,3 +31,7 @@ func emit_boss_died(boss: Node2D) -> void:
 
 func emit_wave_announcement(text: String) -> void:
 	wave_announcement.emit(text)
+
+
+func emit_player_dashed(cooldown_duration: float) -> void:
+	player_dashed.emit(cooldown_duration)

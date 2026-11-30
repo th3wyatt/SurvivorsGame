@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://cgds8347d68jj" path="res://scenes/manager/upgrade_manager.tscn" id="9_3lltg"]
 [ext_resource type="PackedScene" path="res://scenes/UI/boss_health_bar.tscn" id="10_boss_bar"]
 [ext_resource type="PackedScene" path="res://scenes/UI/wave_announcement_ui.tscn" id="11_wave_ui"]
+[ext_resource type="PackedScene" path="res://scenes/UI/dash_cooldown_ui.tscn" id="12_dash_ui"]
 
 [node name="Main" type="Node" unique_id=1120819007]
 script = ExtResource("1_6qosj")
@@ -31,6 +32,8 @@ experience_manager = NodePath("../ExperienceManager")
 [node name="BossHealthBar" parent="." instance=ExtResource("10_boss_bar")]
 
 [node name="WaveAnnouncementUI" parent="." instance=ExtResource("11_wave_ui")]
+
+[node name="DashCooldownUI" parent="." instance=ExtResource("12_dash_ui")]
 
 [node name="ArenaTimeManager" parent="." unique_id=337629115 instance=ExtResource("2_q2onw")]
 
