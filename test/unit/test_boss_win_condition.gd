@@ -98,3 +98,60 @@ func test_cyclops_boss_scene_loads_and_velocity_jump_eases_cleanly() -> void:
 
 	boss.velocity_component.jump_to_target(Vector2.ZERO, Vector2(100, 0), 1.0)
 	assert_eq(boss.velocity_component.target_position, Vector2(100, 0))
+
+
+func test_mini_boss_spawns_at_difficulty_30_and_does_not_trigger_victory() -> void:
+	var foreground := Node2D.new()
+	foreground.add_to_group("foreground_layer")
+	add_child_autofree(foreground)
+
+	var fixture: Dictionary = _create_boss_fixture()
+	var arena_time: Node = fixture["arena_time"]
+	var enemy_manager: Node = fixture["enemy_manager"]
+	var boss_bar: Node = fixture["boss_bar"]
+
+	enemy_manager.on_arena_difficulty_increased(30)
+	assert_true(enemy_manager.mini_boss_spawned)
+	assert_true(boss_bar.container.visible)
+	assert_eq(boss_bar.boss_name_label.text, "NECROMANCER LORD")
+
+	var mini_boss := get_tree().get_first_node_in_group("mini_boss") as NecromancerMiniBoss
+	assert_not_null(mini_boss)
+	assert_false(mini_boss.is_final_boss)
+
+	var fired: Array[EnemyProjectile] = mini_boss.fire_radial_volley()
+	assert_eq(fired.size(), NecromancerMiniBoss.VOLLEY_COUNT)
+
+	var summoned: Array[Node2D] = mini_boss.summon_minions()
+	assert_eq(summoned.size(), NecromancerMiniBoss.SUMMON_COUNT)
+
+	mini_boss.health_component.damage(500.0)
+	await get_tree().process_frame
+
+	assert_false(arena_time.victory_triggered)
+	assert_false(boss_bar.container.visible)
+
+
+func test_cyclops_enrages_at_half_health_and_expands_shockwave_volley() -> void:
+	var foreground := Node2D.new()
+	foreground.add_to_group("foreground_layer")
+	add_child_autofree(foreground)
+
+	var entities := Node2D.new()
+	entities.add_to_group("entities_layer")
+	add_child_autofree(entities)
+
+	var boss := CYCLOPS_BOSS_SCENE.instantiate() as CyclopsBoss
+	entities.add_child(boss)
+
+	assert_false(boss.is_enraged)
+	var base_volley: Array[EnemyProjectile] = boss.fire_shockwave_volley()
+	assert_eq(base_volley.size(), CyclopsBoss.BASE_VOLLEY_COUNT)
+
+	boss.health_component.damage(250.0)
+	assert_true(boss.is_enraged)
+	assert_eq(boss.velocity_component.max_speed, CyclopsBoss.ENRAGE_SPEED)
+	assert_almost_eq(boss.jump_timer.wait_time, CyclopsBoss.ENRAGE_JUMP_WAIT_TIME, 0.01)
+
+	var enraged_volley: Array[EnemyProjectile] = boss.fire_shockwave_volley()
+	assert_eq(enraged_volley.size(), CyclopsBoss.ENRAGED_VOLLEY_COUNT)

@@ -16,6 +16,8 @@
 [ext_resource type="AudioStream" uid="uid://b8suv2vvcmsoe" path="res://assets/audio/footstep_carpet_002.ogg" id="14_s2"]
 [ext_resource type="AudioStream" uid="uid://d3ycujqxqxjin" path="res://assets/audio/footstep_carpet_003.ogg" id="15_s3"]
 [ext_resource type="AudioStream" uid="uid://dairhf8gy5oe7" path="res://assets/audio/footstep_carpet_004.ogg" id="16_s4"]
+[ext_resource type="PackedScene" path="res://scenes/game_object/enemy_projectile/enemy_projectile.tscn" id="17_proj"]
+[ext_resource type="PackedScene" uid="uid://bh1r241yo4edh" path="res://scenes/game_object/bat_enemy/bat_enemy.tscn" id="18_bat"]
 
 [sub_resource type="Animation" id="Animation_entrance"]
 resource_name = "Entrance"
@@ -208,6 +210,20 @@ tracks/3/keys = {
 "update": 1,
 "values": [true, false]
 }
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.35),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"fire_shockwave_volley"
+}]
+}
 
 [sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
@@ -321,6 +337,9 @@ collision_layer = 8
 collision_mask = 9
 motion_mode = 1
 script = ExtResource("1_boss")
+is_final_boss = true
+projectile_scene = ExtResource("17_proj")
+summon_enemy_scene = ExtResource("18_bat")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_boss")
@@ -330,7 +349,7 @@ autoplay = &"Entrance"
 max_health = 500.0
 
 [node name="VialDropComponent" parent="." node_paths=PackedStringArray("health_component") instance=ExtResource("3_vial")]
-drop_percent = 1.0
+drop_percent = 8.0
 health_component = NodePath("../HealthComponent")
 
 [node name="VelocityComponent" parent="." instance=ExtResource("4_vel")]
