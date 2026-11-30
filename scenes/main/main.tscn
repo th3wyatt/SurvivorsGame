@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/UI/dash_cooldown_ui.tscn" id="12_dash_ui"]
 [ext_resource type="PackedScene" path="res://scenes/manager/crate_spawner.tscn" id="13_crate_spawner"]
 [ext_resource type="Script" path="res://scenes/main/arena_obstacles.gd" id="14_obstacles"]
+[ext_resource type="PackedScene" path="res://scenes/UI/run_hud.tscn" id="15_run_hud"]
 
 [node name="Main" type="Node" unique_id=1120819007]
 script = ExtResource("1_6qosj")
@@ -36,6 +37,9 @@ experience_manager = NodePath("../ExperienceManager")
 [node name="WaveAnnouncementUI" parent="." instance=ExtResource("11_wave_ui")]
 
 [node name="DashCooldownUI" parent="." instance=ExtResource("12_dash_ui")]
+
+[node name="RunHUD" parent="." node_paths=PackedStringArray("experience_manager") instance=ExtResource("15_run_hud")]
+experience_manager = NodePath("../ExperienceManager")
 
 [node name="ArenaTimeManager" parent="." unique_id=337629115 instance=ExtResource("2_q2onw")]
 

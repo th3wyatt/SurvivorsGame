@@ -13,6 +13,9 @@ func _ready():
 func on_died():
 	if owner == null || not owner is Node2D:
 		return
+
+	if owner.is_in_group("enemy") and GameEvents != null:
+		GameEvents.emit_enemy_killed(owner as Node2D)
 		
 	var spawn_position = owner.global_position
 	

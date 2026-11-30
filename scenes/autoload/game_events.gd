@@ -8,6 +8,9 @@ signal boss_died(boss: Node2D)
 signal wave_announcement(text: String)
 signal player_dashed(cooldown_duration: float)
 signal treasure_chest_collected
+signal enemy_killed(enemy: Node2D)
+signal damage_dealt(source_id: String, amount: float, is_crit: bool)
+signal screen_shake_requested(trauma: float)
 
 
 func emit_experience_vial_collected(number:float):
@@ -40,3 +43,15 @@ func emit_player_dashed(cooldown_duration: float) -> void:
 
 func emit_treasure_chest_collected() -> void:
 	treasure_chest_collected.emit()
+
+
+func emit_enemy_killed(enemy: Node2D) -> void:
+	enemy_killed.emit(enemy)
+
+
+func emit_damage_dealt(source_id: String, amount: float, is_crit: bool = false) -> void:
+	damage_dealt.emit(source_id, amount, is_crit)
+
+
+func emit_screen_shake_requested(trauma: float) -> void:
+	screen_shake_requested.emit(trauma)
