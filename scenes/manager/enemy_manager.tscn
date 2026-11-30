@@ -5,12 +5,20 @@
 [ext_resource type="PackedScene" uid="uid://bk8ywlo53xjl6" path="res://scenes/game_object/wizard_enemy/wizard_enemy.tscn" id="3_jvcsa"]
 [ext_resource type="PackedScene" uid="uid://bh1r241yo4edh" path="res://scenes/game_object/bat_enemy/bat_enemy.tscn" id="4_1qra0"]
 [ext_resource type="PackedScene" path="res://scenes/game_object/cyclops_boss/cyclops_boss.tscn" id="5_boss"]
+[ext_resource type="PackedScene" path="res://scenes/game_object/ranged_enemy/ranged_enemy.tscn" id="6_ranged"]
+[ext_resource type="PackedScene" path="res://scenes/game_object/charger_enemy/charger_enemy.tscn" id="7_charger"]
+[ext_resource type="PackedScene" path="res://scenes/game_object/tank_enemy/tank_enemy.tscn" id="8_tank"]
+[ext_resource type="PackedScene" path="res://scenes/game_object/splitter_enemy/splitter_enemy.tscn" id="9_splitter"]
 
 [node name="EnemyManager" type="Node" unique_id=27635357]
 script = ExtResource("1_egff3")
 basic_enemy_scene = ExtResource("2_baael")
 wizard_enemy_scene = ExtResource("3_jvcsa")
 bat_enemy_scene = ExtResource("4_1qra0")
+ranged_enemy_scene = ExtResource("6_ranged")
+charger_enemy_scene = ExtResource("7_charger")
+tank_enemy_scene = ExtResource("8_tank")
+splitter_enemy_scene = ExtResource("9_splitter")
 boss_enemy_scene = ExtResource("5_boss")
 
 [node name="Timer" type="Timer" parent="." unique_id=2025419036]

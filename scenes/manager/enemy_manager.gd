@@ -6,6 +6,10 @@ const BOSS_SPAWN_RADIUS = 140
 @export var basic_enemy_scene:PackedScene
 @export var wizard_enemy_scene: PackedScene
 @export var bat_enemy_scene: PackedScene
+@export var ranged_enemy_scene: PackedScene
+@export var charger_enemy_scene: PackedScene
+@export var tank_enemy_scene: PackedScene
+@export var splitter_enemy_scene: PackedScene
 @export var boss_enemy_scene: PackedScene
 @export var arena_time_manager:Node
 
@@ -91,8 +95,16 @@ func on_arena_difficulty_increased(arena_difficulty: int):
 	
 	if arena_difficulty == 6:
 		enemy_table.add_item(wizard_enemy_scene, 15)
+	elif arena_difficulty == 12 and ranged_enemy_scene != null:
+		enemy_table.add_item(ranged_enemy_scene, 10)
 	elif arena_difficulty == 18:
 		enemy_table.add_item(bat_enemy_scene, 8)
+	elif arena_difficulty == 24 and charger_enemy_scene != null:
+		enemy_table.add_item(charger_enemy_scene, 8)
+	elif arena_difficulty == 36 and tank_enemy_scene != null:
+		enemy_table.add_item(tank_enemy_scene, 6)
+	elif arena_difficulty == 48 and splitter_enemy_scene != null:
+		enemy_table.add_item(splitter_enemy_scene, 8)
 
 	if (arena_difficulty % 6) == 0:
 		number_to_spawn += 1
