@@ -26,6 +26,7 @@ func _ready():
 	player_stats_component.stats_changed.connect(update_pickup_radius)
 	$CollisionArea2D.body_entered.connect(on_body_entered)
 	$CollisionArea2D.body_exited.connect(on_body_exited)
+	$CollisionArea2D.area_entered.connect(on_collision_area_entered)
 	damager_interval_timer.timeout.connect(on_damage_interval_timer_timeout)
 	health_component.health_decreased.connect(on_health_decreased)
 	health_component.health_changed.connect(on_health_changed)
@@ -79,6 +80,17 @@ func on_body_entered(other_body: Node2D):
 
 func on_body_exited(other_body: Node2D):
 	number_colliding_bodies -= 1
+
+
+func on_collision_area_entered(other_area: Area2D) -> void:
+	if not other_area is EnemyProjectile:
+		return
+	var projectile := other_area as EnemyProjectile
+	if damager_interval_timer.is_stopped():
+		var damage_amount: float = player_stats_component.calculate_damage_taken(projectile.damage)
+		health_component.damage(damage_amount)
+		damager_interval_timer.start()
+	projectile.on_hit_player()
 
 
 func on_damage_interval_timer_timeout():
