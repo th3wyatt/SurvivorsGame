@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/UI/boss_health_bar.tscn" id="10_boss_bar"]
 [ext_resource type="PackedScene" path="res://scenes/UI/wave_announcement_ui.tscn" id="11_wave_ui"]
 [ext_resource type="PackedScene" path="res://scenes/UI/dash_cooldown_ui.tscn" id="12_dash_ui"]
+[ext_resource type="PackedScene" path="res://scenes/manager/crate_spawner.tscn" id="13_crate_spawner"]
 
 [node name="Main" type="Node" unique_id=1120819007]
 script = ExtResource("1_6qosj")
@@ -39,6 +40,8 @@ experience_manager = NodePath("../ExperienceManager")
 
 [node name="EnemyManager" parent="." unique_id=1321005865 node_paths=PackedStringArray("arena_time_manager") instance=ExtResource("5_m4i4r")]
 arena_time_manager = NodePath("../ArenaTimeManager")
+
+[node name="CrateSpawner" parent="." instance=ExtResource("13_crate_spawner")]
 
 [node name="ExperienceManager" parent="." unique_id=905456418 instance=ExtResource("8_8djbq")]
 

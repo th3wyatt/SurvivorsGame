@@ -40,7 +40,8 @@ func on_timer_timeout():
 	if player == null:
 		return
 	
-	var enemies = get_tree().get_nodes_in_group("enemy")
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemy")
+	enemies.append_array(get_tree().get_nodes_in_group("destructible"))
 	enemies = enemies.filter(func(enemy: Node2D): 
 		return enemy.global_position.distance_squared_to(player.global_position) < pow(MAX_RANGE, 2)
 	)

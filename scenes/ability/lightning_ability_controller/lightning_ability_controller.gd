@@ -85,7 +85,9 @@ func on_timer_timeout() -> void:
 
 	var stats := get_player_stats()
 	var range_multiplier: float = stats.area_multiplier if stats != null else 1.0
-	var targets: Array[Node2D] = select_chain_targets(player.global_position, get_tree().get_nodes_in_group("enemy"), range_multiplier)
+	var candidates: Array[Node] = get_tree().get_nodes_in_group("enemy")
+	candidates.append_array(get_tree().get_nodes_in_group("destructible"))
+	var targets: Array[Node2D] = select_chain_targets(player.global_position, candidates, range_multiplier)
 	if targets.is_empty():
 		return
 

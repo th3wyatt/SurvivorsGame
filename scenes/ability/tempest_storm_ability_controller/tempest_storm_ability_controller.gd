@@ -94,6 +94,7 @@ func on_timer_timeout() -> void:
 	var stats := get_player_stats()
 	var range_multiplier: float = stats.area_multiplier if stats != null else 1.0
 	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemy")
+	enemies.append_array(get_tree().get_nodes_in_group("destructible"))
 	var used_initial_targets: Array[Node2D] = []
 
 	for _fork in FORK_COUNT:
